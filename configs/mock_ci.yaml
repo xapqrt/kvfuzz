@@ -1,0 +1,31 @@
+engine:
+  kind: mock_buggy
+  model: mock-tiny-lm
+  host: 127.0.0.1
+  oracle_port: 18100
+  stress_port: 18101
+  block_size: 16
+  max_model_len: 512
+  startup_timeout_s: 15.0
+
+oracle:
+  threshold_kl: 0.05
+  threshold_linf: 0.40
+  margin_flip_min: 0.05
+  canary_logprob_delta: 3.0
+
+fuzz:
+  seed: 42
+  num_schedules: 25
+  ops_per_schedule: 10
+  max_concurrency: 4
+  db_path: kvfuzz_mock_ci.db
+  artifacts_dir: artifacts/mock_ci
+  repro_trials: 3
+  minimize_repro_trials: 2
+
+watchdog:
+  rss_limit_mb: 10240
+  health_timeout_s: 15.0
+  poll_interval_s: 0.5
+  request_timeout_s: 15.0

@@ -1,0 +1,81 @@
+{
+  "patched_imports": {
+    "mlx_core": "/Users/xapqrt/.gemini/antigravity/scratch/mlx-batch-invariant/python/mlx/core.cpython-312-darwin.so",
+    "vllm_metal": "/Users/xapqrt/.gemini/antigravity/scratch/vllm-metal-overlay/vllm_metal/__init__.py"
+  },
+  "engine_env_fingerprint": "36a75a4fcf21d0ee29fa20cf447e082e039aa3e7e323bd5301bff8a72966515a",
+  "phase_a": {
+    "calibration": [
+      {
+        "prompt_idx": 0,
+        "kl": 0.0,
+        "linf": 0.0
+      },
+      {
+        "prompt_idx": 1,
+        "kl": 0.0,
+        "linf": 0.0
+      },
+      {
+        "prompt_idx": 2,
+        "kl": 0.0,
+        "linf": 0.0
+      }
+    ],
+    "schedules_captured": 100,
+    "ops_captured": 886,
+    "teacher_forcing_mode": "native_echo"
+  },
+  "phase_b": {
+    "duration_s": 903.49,
+    "schedules_executed": 153,
+    "ops_executed": 1851,
+    "http_4xx_skipped": 0,
+    "prefix_cache_hits": 224.0,
+    "prefix_cache_queries": 5961.0,
+    "peak_kv_usage_perc": 1.0,
+    "preemptions": 0.0,
+    "peak_coarse_kl": 5.82398105250318e-06,
+    "peak_linf": 0.125,
+    "peak_rss_mb": 2642.55,
+    "findings_count": 2,
+    "findings": [
+      {
+        "finding_idx": 0,
+        "schedule_id": "exact_zero_059",
+        "bug_class": "coarse_kl_drift",
+        "victim_op_id": "op_005",
+        "max_coarse_kl": 5.82398105250318e-06,
+        "max_linf": 0.12493228912353516,
+        "first_divergent_pos": null,
+        "margin_at_flip": null,
+        "diagnostics": {
+          "outcome": {
+            "mode": "native_echo",
+            "is_decode_check": true,
+            "compared_positions": 4
+          }
+        },
+        "schedule_path": "artifacts/exact_zero_hunt/finding_000_coarse_kl_drift.json"
+      },
+      {
+        "finding_idx": 1,
+        "schedule_id": "exact_zero_080",
+        "bug_class": "coarse_kl_drift",
+        "victim_op_id": "op_001",
+        "max_coarse_kl": 1.417756887065779e-06,
+        "max_linf": 0.125,
+        "first_divergent_pos": null,
+        "margin_at_flip": null,
+        "diagnostics": {
+          "outcome": {
+            "mode": "native_echo",
+            "is_decode_check": true,
+            "compared_positions": 4
+          }
+        },
+        "schedule_path": "artifacts/exact_zero_hunt/finding_001_coarse_kl_drift.json"
+      }
+    ]
+  }
+}

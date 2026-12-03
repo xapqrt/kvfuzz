@@ -1,0 +1,31 @@
+{
+  "vllm_bin": "/opt/homebrew/bin/vllm",
+  "vllm_py": "/opt/homebrew/Cellar/vllm-metal/0.34.0/libexec/bin/python3.12",
+  "python_version": "Python 3.12.16",
+  "mlx_version": "0.32.4",
+  "mlx_file": null,
+  "mlx_path": [
+    "/opt/homebrew/Cellar/vllm-metal/0.34.0/libexec/lib/python3.12/site-packages/mlx"
+  ],
+  "mlx_core_file": "/opt/homebrew/Cellar/vllm-metal/0.34.0/libexec/lib/python3.12/site-packages/mlx/core.cpython-312-darwin.so",
+  "mlx_lm_version": "0.32.3.dev12+g4cfc64784",
+  "vllm_metal_file": "/opt/homebrew/Cellar/vllm-metal/0.34.0/libexec/lib/python3.12/site-packages/vllm_metal/__init__.py",
+  "toolchain": {
+    "uname_m": "arm64",
+    "xcode_select_p": "/Library/Developer/CommandLineTools",
+    "xcode_app_installed": false,
+    "cmake_installed": false,
+    "cmake_version": null,
+    "ninja_installed": false,
+    "clangpp_version": "Apple clang version 21.0.0 (clang-2100.3.34.2) Target: arm64-apple-darwin27.2.0",
+    "metal_compiler_available": false,
+    "metal_compiler_error": "xcrun: error: unable to find utility \"metal\", not a developer tool or in PATH",
+    "recommended_metal_jit_flag": "-DMLX_METAL_JIT=ON",
+    "notes": "Full Xcode.app is not installed (only CommandLineTools), so AOT Metal compilation (-DMLX_METAL_JIT=OFF) is unavailable and -DMLX_METAL_JIT=ON is required. cmake is not currently installed (brew is available at /opt/homebrew/bin/brew)."
+  },
+  "mlx_repo": {
+    "sandbox_path": "/Users/xapqrt/.gemini/antigravity/scratch/mlx-batch-invariant",
+    "tag": "v0.32.4",
+    "commit": "36969c094354086e15d2a327a9c50feb20b9cf11"
+  }
+}

@@ -1,0 +1,259 @@
+{
+  "configs": {
+    "aot_0": {
+      "config": "aot_0",
+      "mlx_core_file": "/opt/homebrew/Cellar/vllm-metal/0.34.0/libexec/lib/python3.12/site-packages/mlx/core.cpython-312-darwin.so",
+      "mlx_batch_invariant": "0",
+      "prefill": {
+        "16": {
+          "median_ttft_ms": 26.636750000761822,
+          "median_prompt_tps": 700.7043436011077
+        },
+        "64": {
+          "median_ttft_ms": 43.456540995975956,
+          "median_prompt_tps": 1622.1473804865552
+        },
+        "128": {
+          "median_ttft_ms": 69.84966699383222,
+          "median_prompt_tps": 1965.2322776850956
+        },
+        "169": {
+          "median_ttft_ms": 95.76525000738911,
+          "median_prompt_tps": 1825.9807894851656
+        },
+        "512": {
+          "median_ttft_ms": 215.78800000133924,
+          "median_prompt_tps": 2428.142743519937
+        },
+        "2048": {
+          "median_ttft_ms": 950.2647919871379,
+          "median_prompt_tps": 2173.692213295478
+        }
+      },
+      "M1": {
+        "median_tps": 243.8769773936473,
+        "median_decode_ms": 524.8547910014167,
+        "ms_per_tok": 4.100428054698568
+      },
+      "batched": {
+        "4": {
+          "median_tps": 554.6193567507012,
+          "median_decode_ms": 923.15566301113
+        },
+        "8": {
+          "median_tps": 606.5459773847643,
+          "median_decode_ms": 1688.2479452178814
+        },
+        "16": {
+          "median_tps": 582.5820897604491,
+          "median_decode_ms": 3515.384417056339
+        },
+        "32": {
+          "median_tps": 813.3206670957302,
+          "median_decode_ms": 5036.144002864603
+        }
+      }
+    },
+    "jit_0": {
+      "config": "jit_0",
+      "mlx_core_file": "/Users/xapqrt/.gemini/antigravity/scratch/mlx-batch-invariant/python/mlx/core.cpython-312-darwin.so",
+      "mlx_batch_invariant": "0",
+      "prefill": {
+        "16": {
+          "median_ttft_ms": 26.865749998250976,
+          "median_prompt_tps": 695.416579350064
+        },
+        "64": {
+          "median_ttft_ms": 43.16124998149462,
+          "median_prompt_tps": 1633.1668830952576
+        },
+        "128": {
+          "median_ttft_ms": 71.02170799043961,
+          "median_prompt_tps": 1917.5898387122259
+        },
+        "169": {
+          "median_ttft_ms": 113.96062502171844,
+          "median_prompt_tps": 1532.270621346334
+        },
+        "512": {
+          "median_ttft_ms": 323.20679200347513,
+          "median_prompt_tps": 1613.3932614820444
+        },
+        "2048": {
+          "median_ttft_ms": 1358.820374996867,
+          "median_prompt_tps": 1516.8030561314608
+        }
+      },
+      "M1": {
+        "median_tps": 173.68347145169454,
+        "median_decode_ms": 736.9728329940699,
+        "ms_per_tok": 5.757600257766171
+      },
+      "batched": {
+        "4": {
+          "median_tps": 372.72563181570996,
+          "median_decode_ms": 1373.6645840690471
+        },
+        "8": {
+          "median_tps": 426.1862815692358,
+          "median_decode_ms": 2402.705211978173
+        },
+        "16": {
+          "median_tps": 473.4405007622574,
+          "median_decode_ms": 4325.78116300283
+        },
+        "32": {
+          "median_tps": 798.2047341951725,
+          "median_decode_ms": 5131.515542976558
+        }
+      }
+    },
+    "jit_1": {
+      "config": "jit_1",
+      "mlx_core_file": "/Users/xapqrt/.gemini/antigravity/scratch/mlx-batch-invariant/python/mlx/core.cpython-312-darwin.so",
+      "mlx_batch_invariant": "1",
+      "prefill": {
+        "16": {
+          "median_ttft_ms": 55.63662500935607,
+          "median_prompt_tps": 400.3686693274903
+        },
+        "64": {
+          "median_ttft_ms": 72.49437502468936,
+          "median_prompt_tps": 1150.9247344839614
+        },
+        "128": {
+          "median_ttft_ms": 104.83420800301246,
+          "median_prompt_tps": 1478.9089329835365
+        },
+        "169": {
+          "median_ttft_ms": 134.97208399348892,
+          "median_prompt_tps": 1445.702229942013
+        },
+        "512": {
+          "median_ttft_ms": 330.90666600037366,
+          "median_prompt_tps": 1641.9832488419477
+        },
+        "2048": {
+          "median_ttft_ms": 1362.0602089795284,
+          "median_prompt_tps": 1527.2546056560489
+        }
+      },
+      "M1": {
+        "median_tps": 42.45839233030323,
+        "median_decode_ms": 3014.716125006089,
+        "ms_per_tok": 23.55246972661007
+      },
+      "batched": {
+        "4": {
+          "median_tps": 168.54185693831417,
+          "median_decode_ms": 3037.8210451744962
+        },
+        "8": {
+          "median_tps": 326.0628274048896,
+          "median_decode_ms": 3140.4990509035997
+        },
+        "16": {
+          "median_tps": 571.3100268348103,
+          "median_decode_ms": 3584.743665967835
+        },
+        "32": {
+          "median_tps": 878.2481041667797,
+          "median_decode_ms": 4663.8301643542945
+        }
+      }
+    }
+  },
+  "comparison": {
+    "decode": {
+      "M1": {
+        "aot_0_tps": 243.8769773936473,
+        "jit_0_tps": 173.68347145169454,
+        "jit_1_before_c0_tps": 44.6610615720756,
+        "jit_1_after_tps": 42.45839233030323,
+        "same_build_lat_overhead_pct": 309.0674703378581,
+        "vs_aot_lat_overhead_pct": 474.3905127081048,
+        "speedup_vs_c0_pct": -4.931967947554562
+      },
+      "4": {
+        "aot_0_tps": 554.6193567507012,
+        "jit_0_tps": 372.72563181570996,
+        "jit_1_before_c0_tps": 171.61084809219022,
+        "jit_1_after_tps": 168.54185693831417,
+        "same_build_lat_overhead_pct": 121.14722039174308,
+        "vs_aot_lat_overhead_pct": 229.06920976531683,
+        "speedup_vs_c0_pct": -1.7883433291043336
+      },
+      "8": {
+        "aot_0_tps": 606.5459773847643,
+        "jit_0_tps": 426.1862815692358,
+        "jit_1_before_c0_tps": 334.97095540967865,
+        "jit_1_after_tps": 326.0628274048896,
+        "same_build_lat_overhead_pct": 30.706798122687424,
+        "vs_aot_lat_overhead_pct": 86.02119788146958,
+        "speedup_vs_c0_pct": -2.659373256375064
+      },
+      "16": {
+        "aot_0_tps": 582.5820897604491,
+        "jit_0_tps": 473.4405007622574,
+        "jit_1_before_c0_tps": 618.9062482743989,
+        "jit_1_after_tps": 571.3100268348103,
+        "same_build_lat_overhead_pct": -17.130720882805562,
+        "vs_aot_lat_overhead_pct": 1.973020321048563,
+        "speedup_vs_c0_pct": -7.690376623647574
+      },
+      "32": {
+        "aot_0_tps": 813.3206670957302,
+        "jit_0_tps": 798.2047341951725,
+        "jit_1_before_c0_tps": 994.3177904217908,
+        "jit_1_after_tps": 878.2481041667797,
+        "same_build_lat_overhead_pct": -9.113981526615056,
+        "vs_aot_lat_overhead_pct": -7.392835437162503,
+        "speedup_vs_c0_pct": -11.673298755498903
+      }
+    },
+    "prefill": {
+      "16": {
+        "aot_0_ttft_ms": 26.636750000761822,
+        "jit_0_ttft_ms": 26.865749998250976,
+        "jit_1_ttft_ms": 55.63662500935607,
+        "same_build_overhead_pct": 107.09127797652454,
+        "vs_aot_overhead_pct": 108.87167168579064
+      },
+      "64": {
+        "aot_0_ttft_ms": 43.456540995975956,
+        "jit_0_ttft_ms": 43.16124998149462,
+        "jit_1_ttft_ms": 72.49437502468936,
+        "same_build_overhead_pct": 67.961713471624,
+        "vs_aot_overhead_pct": 66.82039887022367
+      },
+      "128": {
+        "aot_0_ttft_ms": 69.84966699383222,
+        "jit_0_ttft_ms": 71.02170799043961,
+        "jit_1_ttft_ms": 104.83420800301246,
+        "same_build_overhead_pct": 47.60868327346398,
+        "vs_aot_overhead_pct": 50.08548002422032
+      },
+      "169": {
+        "aot_0_ttft_ms": 95.76525000738911,
+        "jit_0_ttft_ms": 113.96062502171844,
+        "jit_1_ttft_ms": 134.97208399348892,
+        "same_build_overhead_pct": 18.43747256367377,
+        "vs_aot_overhead_pct": 40.94056453992932
+      },
+      "512": {
+        "aot_0_ttft_ms": 215.78800000133924,
+        "jit_0_ttft_ms": 323.20679200347513,
+        "jit_1_ttft_ms": 330.90666600037366,
+        "same_build_overhead_pct": 2.3823366919887445,
+        "vs_aot_overhead_pct": 53.348038815096274
+      },
+      "2048": {
+        "aot_0_ttft_ms": 950.2647919871379,
+        "jit_0_ttft_ms": 1358.820374996867,
+        "jit_1_ttft_ms": 1362.0602089795284,
+        "same_build_overhead_pct": 0.2384298942138571,
+        "vs_aot_overhead_pct": 43.334807357354386
+      }
+    }
+  }
+}

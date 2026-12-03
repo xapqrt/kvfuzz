@@ -1,0 +1,191 @@
+{
+  "device": {
+    "resource_limit": 499000,
+    "max_buffer_length": 9534832640,
+    "architecture": "applegpu_g16g",
+    "memory_size": 17179869184,
+    "max_recommended_working_set_size": 12713115648,
+    "device_name": "Apple M4"
+  },
+  "mlx_version": "0.32.4.dev20261128+36969c0",
+  "mlx_batch_invariant": "1",
+  "hardware_limitation": "qmm_nax (Apple M5+ Neural Accelerator path) could not be executed on Apple M4 (applegpu_g16g) hardware and requires M5 CI verification.",
+  "multi_quant": {
+    "affine_b3_gs32_bfloat16": {
+      "worst_max_abs_diff": 0.0,
+      "all_bitwise_equal": true,
+      "failed_m": [],
+      "supported": true
+    },
+    "affine_b3_gs64_bfloat16": {
+      "worst_max_abs_diff": 0.0,
+      "all_bitwise_equal": true,
+      "failed_m": [],
+      "supported": true
+    },
+    "affine_b3_gs128_bfloat16": {
+      "worst_max_abs_diff": 0.0,
+      "all_bitwise_equal": true,
+      "failed_m": [],
+      "supported": true
+    },
+    "affine_b4_gs32_bfloat16": {
+      "worst_max_abs_diff": 0.0,
+      "all_bitwise_equal": true,
+      "failed_m": [],
+      "supported": true
+    },
+    "affine_b4_gs64_bfloat16": {
+      "worst_max_abs_diff": 0.0,
+      "all_bitwise_equal": true,
+      "failed_m": [],
+      "supported": true
+    },
+    "affine_b4_gs128_bfloat16": {
+      "worst_max_abs_diff": 0.0,
+      "all_bitwise_equal": true,
+      "failed_m": [],
+      "supported": true
+    },
+    "affine_b8_gs32_bfloat16": {
+      "worst_max_abs_diff": 0.0,
+      "all_bitwise_equal": true,
+      "failed_m": [],
+      "supported": true
+    },
+    "affine_b8_gs64_bfloat16": {
+      "worst_max_abs_diff": 0.0,
+      "all_bitwise_equal": true,
+      "failed_m": [],
+      "supported": true
+    },
+    "affine_b8_gs128_bfloat16": {
+      "worst_max_abs_diff": 0.0,
+      "all_bitwise_equal": true,
+      "failed_m": [],
+      "supported": true
+    },
+    "mxfp4_b4_gs32_bfloat16": {
+      "worst_max_abs_diff": 0.0,
+      "all_bitwise_equal": true,
+      "failed_m": [],
+      "supported": true
+    },
+    "nvfp4_b4_gs16_bfloat16": {
+      "worst_max_abs_diff": 0.0,
+      "all_bitwise_equal": true,
+      "failed_m": [],
+      "supported": true
+    },
+    "affine_b3_gs32_float16": {
+      "worst_max_abs_diff": 0.0,
+      "all_bitwise_equal": true,
+      "failed_m": [],
+      "supported": true
+    },
+    "affine_b3_gs64_float16": {
+      "worst_max_abs_diff": 0.0,
+      "all_bitwise_equal": true,
+      "failed_m": [],
+      "supported": true
+    },
+    "affine_b3_gs128_float16": {
+      "worst_max_abs_diff": 0.0,
+      "all_bitwise_equal": true,
+      "failed_m": [],
+      "supported": true
+    },
+    "affine_b4_gs32_float16": {
+      "worst_max_abs_diff": 0.0,
+      "all_bitwise_equal": true,
+      "failed_m": [],
+      "supported": true
+    },
+    "affine_b4_gs64_float16": {
+      "worst_max_abs_diff": 0.0,
+      "all_bitwise_equal": true,
+      "failed_m": [],
+      "supported": true
+    },
+    "affine_b4_gs128_float16": {
+      "worst_max_abs_diff": 0.0,
+      "all_bitwise_equal": true,
+      "failed_m": [],
+      "supported": true
+    },
+    "affine_b8_gs32_float16": {
+      "worst_max_abs_diff": 0.0,
+      "all_bitwise_equal": true,
+      "failed_m": [],
+      "supported": true
+    },
+    "affine_b8_gs64_float16": {
+      "worst_max_abs_diff": 0.0,
+      "all_bitwise_equal": true,
+      "failed_m": [],
+      "supported": true
+    },
+    "affine_b8_gs128_float16": {
+      "worst_max_abs_diff": 0.0,
+      "all_bitwise_equal": true,
+      "failed_m": [],
+      "supported": true
+    },
+    "mxfp4_b4_gs32_float16": {
+      "worst_max_abs_diff": 0.0,
+      "all_bitwise_equal": true,
+      "failed_m": [],
+      "supported": true
+    },
+    "nvfp4_b4_gs16_float16": {
+      "worst_max_abs_diff": 0.0,
+      "all_bitwise_equal": true,
+      "failed_m": [],
+      "supported": true
+    }
+  },
+  "gather_qmm": {
+    "gather_qmm_1mk_single_expert_bfloat16": {
+      "worst_max_abs_diff": 0.0,
+      "all_bitwise_equal": true,
+      "failed_m": []
+    },
+    "gather_qmm_3d_rhs_sorted_bfloat16": {
+      "worst_max_abs_diff": 0.0,
+      "all_bitwise_equal": true,
+      "failed_m": []
+    },
+    "gather_qmm_3d_rhs_unsorted_bfloat16": {
+      "worst_max_abs_diff": 0.0,
+      "all_bitwise_equal": true,
+      "failed_m": []
+    },
+    "gather_qmm_1mk_single_expert_float16": {
+      "worst_max_abs_diff": 0.0,
+      "all_bitwise_equal": true,
+      "failed_m": []
+    },
+    "gather_qmm_3d_rhs_sorted_float16": {
+      "worst_max_abs_diff": 0.0,
+      "all_bitwise_equal": true,
+      "failed_m": []
+    },
+    "gather_qmm_3d_rhs_unsorted_float16": {
+      "worst_max_abs_diff": 0.0,
+      "all_bitwise_equal": true,
+      "failed_m": []
+    }
+  },
+  "second_architecture": {
+    "llama3_4layer_2048_5632_bfloat16": {
+      "worst_max_abs_diff": 0.0,
+      "all_bitwise_equal": true,
+      "failed_m": []
+    },
+    "gemma2_4layer_4096_5632_bfloat16": {
+      "worst_max_abs_diff": 0.0,
+      "all_bitwise_equal": true,
+      "failed_m": []
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "config": "jit_1",
+  "mlx_core_file": "/Users/xapqrt/.gemini/antigravity/scratch/mlx-batch-invariant/python/mlx/core.cpython-312-darwin.so",
+  "mlx_batch_invariant": "1",
+  "M1": {
+    "median_tps": 57.21425683228755,
+    "median_decode_ms": 2237.2046249802224,
+    "ms_per_tok": 17.478161132657988
+  },
+  "batched": {
+    "4": {
+      "median_tps": 217.7851412940826,
+      "median_decode_ms": 2350.9409179969225
+    },
+    "8": {
+      "median_tps": 416.9726395196493,
+      "median_decode_ms": 2455.7966229622252
+    },
+    "16": {
+      "median_tps": 635.0409099763305,
+      "median_decode_ms": 3224.989079957595
+    },
+    "32": {
+      "median_tps": 870.5900991625359,
+      "median_decode_ms": 4704.854792100377
+    }
+  }
+}

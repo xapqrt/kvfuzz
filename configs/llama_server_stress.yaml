@@ -1,0 +1,31 @@
+engine:
+  kind: llama_server
+  model: /Users/xapqrt/models/Qwen3-0.6B-Q8_0.gguf
+  host: 127.0.0.1
+  oracle_port: 18010
+  stress_port: 18011
+  block_size: 16
+  max_model_len: 2048
+  startup_timeout_s: 120.0
+
+oracle:
+  threshold_kl: 0.05
+  threshold_linf: 0.40
+  margin_flip_min: 0.05
+  canary_logprob_delta: 3.0
+
+fuzz:
+  seed: 42
+  num_schedules: 50
+  ops_per_schedule: 12
+  max_concurrency: 4
+  db_path: kvfuzz_llama_server.db
+  artifacts_dir: artifacts/llama_server
+  repro_trials: 3
+  minimize_repro_trials: 2
+
+watchdog:
+  rss_limit_mb: 10240
+  health_timeout_s: 15.0
+  poll_interval_s: 1.0
+  request_timeout_s: 30.0

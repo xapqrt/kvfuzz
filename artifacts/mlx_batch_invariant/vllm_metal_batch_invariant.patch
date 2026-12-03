@@ -1,0 +1,297 @@
+diff --git a/vllm_metal/__init__.py b/vllm_metal/__init__.py
+index dc728c3..41823f4 100644
+--- a/vllm_metal/__init__.py
++++ b/vllm_metal/__init__.py
+@@ -132,6 +132,15 @@ __all__ = [
+ ]
+ 
+ 
++def _apply_batch_invariant_defaults() -> None:
++    """Propagate VLLM_BATCH_INVARIANT=1 to MLX_BATCH_INVARIANT=1."""
++    if os.environ.get("VLLM_BATCH_INVARIANT") == "1":
++        os.environ["MLX_BATCH_INVARIANT"] = "1"
++
++
++_apply_batch_invariant_defaults()
++
++
+ def _register() -> str | None:
+     """Register the Metal platform plugin with vLLM.
+ 
+@@ -143,6 +152,7 @@ def _register() -> str | None:
+     _configure_logging()
+     _apply_macos_defaults()
+     _apply_mlx_buffer_defaults()
++    _apply_batch_invariant_defaults()
+ 
+     # Register our env vars with vLLM's registry so validate_environ()
+     # does not warn about unknown VLLM_METAL_* / VLLM_MLX_* variables.
+diff --git a/vllm_metal/attention/impls/sdpa.py b/vllm_metal/attention/impls/sdpa.py
+index 94372f8..fabcebf 100644
+--- a/vllm_metal/attention/impls/sdpa.py
++++ b/vllm_metal/attention/impls/sdpa.py
+@@ -66,6 +66,7 @@ from vllm_metal.attention.impls.varlen_rope_compat import (
+     apply_attention_rope,
+ )
+ from vllm_metal.attention.nax_split import nax_split_kwargs, nax_tile_work
++from vllm_metal import envs
+ from vllm_metal.metal import get_ops, paged_attention_capabilities
+ 
+ logger = init_logger(__name__)
+@@ -1111,60 +1112,193 @@ def sdpa_forward(
+         paged_kwargs: dict[str, Any] = dict(mm_kwargs)
+         paged_kwargs.update(_whole_batch_decode_routing_kwargs(ctx, q_3d.shape[0], ops))
+         capabilities = ctx.paged_native_capabilities
++        assert capabilities is not None
+         num_decode = ctx.num_decode_requests
+-        if capabilities["nax_split_hint"] and q_3d.shape[0] > len(ctx.context_lens):
+-            # Prefill batch: pick the NAX pipeline from per-sequence lengths
+-            # the kernel dispatcher could only read back from the GPU.
+-            # Native alone decides whether to split off ordinary decode rows.
+-            work = prefill_work = None
++
++        def _tile_work(first_seq: int):
+             if (
+-                ctx.cu_seqlens is not None
+-                and len(ctx.cu_seqlens) == len(ctx.context_lens) + 1
+-                and ctx.cu_seqlens[-1] == q_3d.shape[0]
++                ctx.cu_seqlens is None
++                or len(ctx.cu_seqlens) != len(ctx.context_lens) + 1
++                or ctx.cu_seqlens[-1] != q_3d.shape[0]
+             ):
+-                if ctx.nax_tile_work is None:
+-                    ctx.nax_tile_work = {}
+-
+-                def tile_work(first_seq: int):
+-                    key = (layer_sliding_window, first_seq)
+-                    if key not in ctx.nax_tile_work:
+-                        ctx.nax_tile_work[key] = nax_tile_work(
+-                            ctx.cu_seqlens[first_seq:],
+-                            ctx.context_lens[first_seq:],
++                return None
++            if ctx.nax_tile_work is None:
++                ctx.nax_tile_work = {}
++            key = (layer_sliding_window, first_seq)
++            if key not in ctx.nax_tile_work:
++                ctx.nax_tile_work[key] = nax_tile_work(
++                    ctx.cu_seqlens[first_seq:],
++                    ctx.context_lens[first_seq:],
++                    layer_sliding_window,
++                )
++            return ctx.nax_tile_work[key]
++
++        def _decode_batch_invariant(
++            q_dec: mx.array,
++            bt_dec: mx.array,
++            sl_dec: mx.array,
++            cu_dec: mx.array,
++            max_dec_len: int,
++            n_dec: int,
++        ) -> mx.array:
++            gqa_kw = {"gqa_disabled": True} if capabilities["gqa_disable"] else {}
++            if n_dec > 1 and max_dec_len >= 512:
++                cu_one = mx.array([0, 1], dtype=cu_dec.dtype)
++                parts = []
++                for i in range(n_dec):
++                    max_i = int(ctx.context_lens[i])
++                    meta_kw = (
++                        {
++                            "num_decode_requests": 1,
++                            "num_decode_tokens": 1,
++                            "max_decode_context_len": max_i,
++                        }
++                        if capabilities["decode_routing_metadata"]
++                        else {}
++                    )
++                    parts.append(
++                        ops.paged_attention_primitive(
++                            q_dec[i : i + 1],
++                            kernel_k_cache,
++                            kernel_v_cache,
++                            cache_kv_heads,
++                            attn_scale,
++                            attn_softcap,
++                            bt_dec[i : i + 1],
++                            sl_dec[i : i + 1],
++                            cu_one,
++                            kernel_block_size,
++                            max_i,
+                             layer_sliding_window,
++                            window_seqlen_q=ctx.verify_window_q,
++                            sinks=sinks,
++                            **gqa_kw,
++                            **meta_kw,
+                         )
+-                    return ctx.nax_tile_work[key]
++                    )
++                return mx.concatenate(parts, axis=0)
++            meta_kw = (
++                {
++                    "num_decode_requests": n_dec,
++                    "num_decode_tokens": n_dec,
++                    "max_decode_context_len": max_dec_len,
++                }
++                if capabilities["decode_routing_metadata"]
++                else {}
++            )
++            return ops.paged_attention_primitive(
++                q_dec,
++                kernel_k_cache,
++                kernel_v_cache,
++                cache_kv_heads,
++                attn_scale,
++                attn_softcap,
++                bt_dec,
++                sl_dec,
++                cu_dec,
++                kernel_block_size,
++                max_dec_len,
++                layer_sliding_window,
++                window_seqlen_q=ctx.verify_window_q,
++                sinks=sinks,
++                **gqa_kw,
++                **meta_kw,
++            )
+ 
+-                work = tile_work(0)
++        if (
++            envs.VLLM_BATCH_INVARIANT
++            and not mm_kwargs
++            and ctx.verify_window_q == 1
++            and num_decode > 0
++            and num_decode == ctx.num_decode_tokens
++            and num_decode < len(ctx.context_lens)
++            and q_3d.shape[0] > len(ctx.context_lens)
++        ):
++            # Mixed prefill + decode batch: always split decode rows from
++            # prefill rows so decode never runs through pagedattention_tiled / nax.
++            dec_out = _decode_batch_invariant(
++                q_3d[:num_decode],
++                block_tables[:num_decode],
++                seq_lens[:num_decode],
++                cu_seqlens_q[: num_decode + 1],
++                ctx.max_decode_context_len,
++                num_decode,
++            )
++            pre_kwargs: dict[str, Any] = (
++                {"gqa_disabled": True} if capabilities["gqa_disable"] else {}
++            )
++            if capabilities["decode_routing_metadata"]:
++                pre_kwargs.update(
++                    num_decode_requests=0,
++                    num_decode_tokens=0,
++                    max_decode_context_len=0,
++                )
++            if capabilities["nax_split_hint"]:
++                pre_kwargs.update(
++                    nax_split_kwargs(capabilities, _tile_work(num_decode), q_3d.shape[2])
++                )
++            pre_max = max(ctx.context_lens[num_decode:])
++            pre_out = ops.paged_attention_primitive(
++                q_3d[num_decode:],
++                kernel_k_cache,
++                kernel_v_cache,
++                cache_kv_heads,
++                attn_scale,
++                attn_softcap,
++                block_tables[num_decode:],
++                seq_lens[num_decode:],
++                cu_seqlens_q[num_decode:] - num_decode,
++                kernel_block_size,
++                pre_max,
++                layer_sliding_window,
++                window_seqlen_q=ctx.verify_window_q,
++                sinks=sinks,
++                **pre_kwargs,
++            )
++            out = mx.concatenate((dec_out, pre_out), axis=0)
++        elif (
++            envs.VLLM_BATCH_INVARIANT
++            and not mm_kwargs
++            and ctx.verify_window_q == 1
++            and num_decode > 0
++            and num_decode == ctx.num_decode_tokens == len(ctx.context_lens) == q_3d.shape[0]
++        ):
++            out = _decode_batch_invariant(
++                q_3d, block_tables, seq_lens, cu_seqlens_q, max_seq_len, num_decode
++            )
++        else:
++            if capabilities["nax_split_hint"] and q_3d.shape[0] > len(ctx.context_lens):
++                work = _tile_work(0)
++                prefill_work = None
+                 if (
+                     capabilities["nax_prefill_split_hint"]
+                     and 0 < num_decode < len(ctx.context_lens)
+                     and num_decode == ctx.num_decode_tokens
+                     and ctx.verify_window_q == 1
+                 ):
+-                    prefill_work = tile_work(num_decode)
+-            paged_kwargs.update(
+-                nax_split_kwargs(
+-                    capabilities, work, q_3d.shape[2], prefill_work=prefill_work
++                    prefill_work = _tile_work(num_decode)
++                paged_kwargs.update(
++                    nax_split_kwargs(
++                        capabilities, work, q_3d.shape[2], prefill_work=prefill_work
++                    )
+                 )
++            out = ops.paged_attention_primitive(
++                q_3d,
++                kernel_k_cache,
++                kernel_v_cache,
++                cache_kv_heads,
++                attn_scale,
++                attn_softcap,
++                block_tables,
++                seq_lens,
++                cu_seqlens_q,
++                kernel_block_size,
++                max_seq_len,
++                layer_sliding_window,
++                window_seqlen_q=ctx.verify_window_q,
++                sinks=sinks,
++                **paged_kwargs,
+             )
+-        out = ops.paged_attention_primitive(
+-            q_3d,
+-            kernel_k_cache,
+-            kernel_v_cache,
+-            cache_kv_heads,
+-            attn_scale,
+-            attn_softcap,
+-            block_tables,
+-            seq_lens,
+-            cu_seqlens_q,
+-            kernel_block_size,
+-            max_seq_len,
+-            layer_sliding_window,
+-            window_seqlen_q=ctx.verify_window_q,
+-            sinks=sinks,
+-            **paged_kwargs,
+-        )
+ 
+     if recompute_after_kernel:
+         assert ctx.cu_seqlens is not None
+diff --git a/vllm_metal/envs.py b/vllm_metal/envs.py
+index 7a13fb6..92c56d5 100644
+--- a/vllm_metal/envs.py
++++ b/vllm_metal/envs.py
+@@ -132,6 +132,7 @@ if TYPE_CHECKING:
+     VLLM_METAL_VISIBLE_DEVICES: str | None = None
+     VLLM_METAL_RING_BASE_PORT: int = 32323
+     VLLM_METAL_KV_COMMIT_PROBE: bool = True
++    VLLM_BATCH_INVARIANT: bool = False
+ 
+ environment_variables: dict[str, Callable[[], Any]] = {
+     # Opt-in PyTorch MPS backend; model capabilities are checked by the worker.
+@@ -194,6 +195,10 @@ environment_variables: dict[str, Callable[[], Any]] = {
+     # per-token / split-KV kernels. Mainly a benchmarking/A-B escape
+     # hatch so controlled comparisons can run under the server topology.
+     "VLLM_METAL_DISABLE_GQA_DECODE": _bool("VLLM_METAL_DISABLE_GQA_DECODE", False),
++    # Batch-invariant decode attention routing (forces decode rows out of
++    # mixed tiled/NAX prefill batches and disables conc-dependent GQA/split-KV
++    # dispatch differences). Also propagates MLX_BATCH_INVARIANT=1.
++    "VLLM_BATCH_INVARIANT": _bool("VLLM_BATCH_INVARIANT", False),
+     # TQ materialized prefill: auto enables only when NAX is available;
+     # 1 explicitly opts into tiled prefill on older GPUs, 0 disables it.
+     "VLLM_METAL_TQ_PREFILL": _choice("VLLM_METAL_TQ_PREFILL", "auto", TQ_PREFILL_MODES),

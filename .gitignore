@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+*.pem
+*.p12
+*.key
+.npmrc
+*.db
+*.log
+node_modules/
+.venv/

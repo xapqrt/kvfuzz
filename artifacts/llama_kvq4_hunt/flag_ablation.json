@@ -1,0 +1,561 @@
+{
+  "schedule_id": "mut_191",
+  "rows": [
+    {
+      "row": "Row 1",
+      "name": "baseline_q4_fa_on",
+      "oracle_flags": [
+        "--flash-attn",
+        "on",
+        "--cache-type-k",
+        "q4_0",
+        "--cache-type-v",
+        "q4_0"
+      ],
+      "stress_flags": [
+        "--flash-attn",
+        "on",
+        "--cache-type-k",
+        "q4_0",
+        "--cache-type-v",
+        "q4_0",
+        "--context-shift",
+        "--cache-prompt",
+        "--cache-reuse",
+        "16",
+        "--cont-batching",
+        "--parallel",
+        "4"
+      ],
+      "status": "ok",
+      "error": null,
+      "trials": [
+        {
+          "trial": 1,
+          "reproduced": true,
+          "bug_class": "linf_logprob_drift",
+          "victim_op_id": "op_001",
+          "max_coarse_kl": 0.390315,
+          "max_linf": 1.663293,
+          "http_4xx": 0,
+          "http_5xx": 0
+        },
+        {
+          "trial": 2,
+          "reproduced": true,
+          "bug_class": "coarse_kl_drift",
+          "victim_op_id": "op_000",
+          "max_coarse_kl": 0.720879,
+          "max_linf": 2.937846,
+          "http_4xx": 0,
+          "http_5xx": 0
+        },
+        {
+          "trial": 3,
+          "reproduced": true,
+          "bug_class": "coarse_kl_drift",
+          "victim_op_id": "op_000",
+          "max_coarse_kl": 0.720879,
+          "max_linf": 2.937846,
+          "http_4xx": 0,
+          "http_5xx": 0
+        }
+      ],
+      "teacher_forcing_mode": "checkpoint_prefix",
+      "repro_rate": "3/3",
+      "hits": 3,
+      "max_coarse_kl": 0.720879,
+      "max_linf": 2.937846
+    },
+    {
+      "row": "Row 2",
+      "name": "cache_reuse_0",
+      "oracle_flags": [
+        "--flash-attn",
+        "on",
+        "--cache-type-k",
+        "q4_0",
+        "--cache-type-v",
+        "q4_0"
+      ],
+      "stress_flags": [
+        "--flash-attn",
+        "on",
+        "--cache-type-k",
+        "q4_0",
+        "--cache-type-v",
+        "q4_0",
+        "--context-shift",
+        "--cache-prompt",
+        "--cache-reuse",
+        "0",
+        "--cont-batching",
+        "--parallel",
+        "4"
+      ],
+      "status": "ok",
+      "error": null,
+      "trials": [
+        {
+          "trial": 1,
+          "reproduced": true,
+          "bug_class": "coarse_kl_drift",
+          "victim_op_id": "op_000",
+          "max_coarse_kl": 0.720879,
+          "max_linf": 2.937846,
+          "http_4xx": 0,
+          "http_5xx": 0
+        },
+        {
+          "trial": 2,
+          "reproduced": true,
+          "bug_class": "linf_logprob_drift",
+          "victim_op_id": "op_001",
+          "max_coarse_kl": 0.191573,
+          "max_linf": 1.663293,
+          "http_4xx": 0,
+          "http_5xx": 0
+        },
+        {
+          "trial": 3,
+          "reproduced": true,
+          "bug_class": "linf_logprob_drift",
+          "victim_op_id": "op_001",
+          "max_coarse_kl": 0.172217,
+          "max_linf": 1.663293,
+          "http_4xx": 0,
+          "http_5xx": 0
+        }
+      ],
+      "teacher_forcing_mode": "checkpoint_prefix",
+      "repro_rate": "3/3",
+      "hits": 3,
+      "max_coarse_kl": 0.720879,
+      "max_linf": 2.937846
+    },
+    {
+      "row": "Row 3",
+      "name": "no_cache_prompt",
+      "oracle_flags": [
+        "--flash-attn",
+        "on",
+        "--cache-type-k",
+        "q4_0",
+        "--cache-type-v",
+        "q4_0"
+      ],
+      "stress_flags": [
+        "--flash-attn",
+        "on",
+        "--cache-type-k",
+        "q4_0",
+        "--cache-type-v",
+        "q4_0",
+        "--context-shift",
+        "--no-cache-prompt",
+        "--cache-reuse",
+        "0",
+        "--cont-batching",
+        "--parallel",
+        "4"
+      ],
+      "status": "ok",
+      "error": null,
+      "trials": [
+        {
+          "trial": 1,
+          "reproduced": true,
+          "bug_class": "coarse_kl_drift",
+          "victim_op_id": "op_000",
+          "max_coarse_kl": 0.720879,
+          "max_linf": 2.937846,
+          "http_4xx": 0,
+          "http_5xx": 0
+        },
+        {
+          "trial": 2,
+          "reproduced": true,
+          "bug_class": "linf_logprob_drift",
+          "victim_op_id": "op_001",
+          "max_coarse_kl": 0.162378,
+          "max_linf": 1.663293,
+          "http_4xx": 0,
+          "http_5xx": 0
+        },
+        {
+          "trial": 3,
+          "reproduced": true,
+          "bug_class": "coarse_kl_drift",
+          "victim_op_id": "op_000",
+          "max_coarse_kl": 0.273554,
+          "max_linf": 2.896042,
+          "http_4xx": 0,
+          "http_5xx": 0
+        }
+      ],
+      "teacher_forcing_mode": "checkpoint_prefix",
+      "repro_rate": "3/3",
+      "hits": 3,
+      "max_coarse_kl": 0.720879,
+      "max_linf": 2.937846
+    },
+    {
+      "row": "Row 4",
+      "name": "no_context_shift",
+      "oracle_flags": [
+        "--flash-attn",
+        "on",
+        "--cache-type-k",
+        "q4_0",
+        "--cache-type-v",
+        "q4_0"
+      ],
+      "stress_flags": [
+        "--flash-attn",
+        "on",
+        "--cache-type-k",
+        "q4_0",
+        "--cache-type-v",
+        "q4_0",
+        "--cache-prompt",
+        "--cache-reuse",
+        "16",
+        "--cont-batching",
+        "--parallel",
+        "4"
+      ],
+      "status": "ok",
+      "error": null,
+      "trials": [
+        {
+          "trial": 1,
+          "reproduced": true,
+          "bug_class": "linf_logprob_drift",
+          "victim_op_id": "op_001",
+          "max_coarse_kl": 0.289002,
+          "max_linf": 2.311912,
+          "http_4xx": 0,
+          "http_5xx": 0
+        },
+        {
+          "trial": 2,
+          "reproduced": true,
+          "bug_class": "linf_logprob_drift",
+          "victim_op_id": "op_001",
+          "max_coarse_kl": 0.273554,
+          "max_linf": 1.987977,
+          "http_4xx": 0,
+          "http_5xx": 0
+        },
+        {
+          "trial": 3,
+          "reproduced": true,
+          "bug_class": "linf_logprob_drift",
+          "victim_op_id": "op_001",
+          "max_coarse_kl": 0.191573,
+          "max_linf": 1.663293,
+          "http_4xx": 0,
+          "http_5xx": 0
+        }
+      ],
+      "teacher_forcing_mode": "checkpoint_prefix",
+      "repro_rate": "3/3",
+      "hits": 3,
+      "max_coarse_kl": 0.289002,
+      "max_linf": 2.311912
+    },
+    {
+      "row": "Row 5",
+      "name": "parallel_1_nocb",
+      "oracle_flags": [
+        "--flash-attn",
+        "on",
+        "--cache-type-k",
+        "q4_0",
+        "--cache-type-v",
+        "q4_0"
+      ],
+      "stress_flags": [
+        "--flash-attn",
+        "on",
+        "--cache-type-k",
+        "q4_0",
+        "--cache-type-v",
+        "q4_0",
+        "--cache-prompt",
+        "--cache-reuse",
+        "16",
+        "--parallel",
+        "1",
+        "--no-cont-batching"
+      ],
+      "status": "ok",
+      "error": null,
+      "trials": [
+        {
+          "trial": 1,
+          "reproduced": true,
+          "bug_class": "linf_logprob_drift",
+          "victim_op_id": "op_001",
+          "max_coarse_kl": 0.419787,
+          "max_linf": 2.413294,
+          "http_4xx": 0,
+          "http_5xx": 0
+        },
+        {
+          "trial": 2,
+          "reproduced": true,
+          "bug_class": "linf_logprob_drift",
+          "victim_op_id": "op_001",
+          "max_coarse_kl": 0.419787,
+          "max_linf": 2.413294,
+          "http_4xx": 0,
+          "http_5xx": 0
+        },
+        {
+          "trial": 3,
+          "reproduced": true,
+          "bug_class": "linf_logprob_drift",
+          "victim_op_id": "op_001",
+          "max_coarse_kl": 0.419787,
+          "max_linf": 2.413294,
+          "http_4xx": 0,
+          "http_5xx": 0
+        }
+      ],
+      "teacher_forcing_mode": "checkpoint_prefix",
+      "repro_rate": "3/3",
+      "hits": 3,
+      "max_coarse_kl": 0.419787,
+      "max_linf": 2.413294
+    },
+    {
+      "row": "Row 6",
+      "name": "kv_q8_0_fa_on",
+      "oracle_flags": [
+        "--flash-attn",
+        "on",
+        "--cache-type-k",
+        "q8_0",
+        "--cache-type-v",
+        "q8_0"
+      ],
+      "stress_flags": [
+        "--flash-attn",
+        "on",
+        "--cache-type-k",
+        "q8_0",
+        "--cache-type-v",
+        "q8_0",
+        "--context-shift",
+        "--cache-prompt",
+        "--cache-reuse",
+        "16",
+        "--cont-batching",
+        "--parallel",
+        "4"
+      ],
+      "status": "ok",
+      "error": null,
+      "trials": [
+        {
+          "trial": 1,
+          "reproduced": true,
+          "bug_class": "linf_logprob_drift",
+          "victim_op_id": "gram_016",
+          "max_coarse_kl": 0.003965,
+          "max_linf": 0.40059,
+          "http_4xx": 0,
+          "http_5xx": 0
+        },
+        {
+          "trial": 2,
+          "reproduced": false,
+          "bug_class": null,
+          "victim_op_id": null,
+          "max_coarse_kl": 0.003656,
+          "max_linf": 0.304245,
+          "http_4xx": 0,
+          "http_5xx": 0
+        },
+        {
+          "trial": 3,
+          "reproduced": false,
+          "bug_class": null,
+          "victim_op_id": null,
+          "max_coarse_kl": 0.004503,
+          "max_linf": 0.388785,
+          "http_4xx": 0,
+          "http_5xx": 0
+        }
+      ],
+      "teacher_forcing_mode": "checkpoint_prefix",
+      "repro_rate": "1/3",
+      "hits": 1,
+      "max_coarse_kl": 0.004503,
+      "max_linf": 0.40059
+    },
+    {
+      "row": "Row 7",
+      "name": "kv_f16_fa_on",
+      "oracle_flags": [
+        "--flash-attn",
+        "on",
+        "--cache-type-k",
+        "f16",
+        "--cache-type-v",
+        "f16"
+      ],
+      "stress_flags": [
+        "--flash-attn",
+        "on",
+        "--cache-type-k",
+        "f16",
+        "--cache-type-v",
+        "f16",
+        "--context-shift",
+        "--cache-prompt",
+        "--cache-reuse",
+        "16",
+        "--cont-batching",
+        "--parallel",
+        "4"
+      ],
+      "status": "ok",
+      "error": null,
+      "trials": [
+        {
+          "trial": 1,
+          "reproduced": false,
+          "bug_class": null,
+          "victim_op_id": null,
+          "max_coarse_kl": 6e-06,
+          "max_linf": 0.013133,
+          "http_4xx": 0,
+          "http_5xx": 0
+        },
+        {
+          "trial": 2,
+          "reproduced": false,
+          "bug_class": null,
+          "victim_op_id": null,
+          "max_coarse_kl": 6e-06,
+          "max_linf": 0.013133,
+          "http_4xx": 0,
+          "http_5xx": 0
+        },
+        {
+          "trial": 3,
+          "reproduced": false,
+          "bug_class": null,
+          "victim_op_id": null,
+          "max_coarse_kl": 6e-06,
+          "max_linf": 0.013133,
+          "http_4xx": 0,
+          "http_5xx": 0
+        }
+      ],
+      "teacher_forcing_mode": "checkpoint_prefix",
+      "repro_rate": "0/3",
+      "hits": 0,
+      "max_coarse_kl": 6e-06,
+      "max_linf": 0.013133
+    },
+    {
+      "row": "Row 8a",
+      "name": "kv_q8_0_fa_off",
+      "oracle_flags": [
+        "--flash-attn",
+        "off",
+        "--cache-type-k",
+        "q8_0",
+        "--cache-type-v",
+        "q8_0"
+      ],
+      "stress_flags": [
+        "--flash-attn",
+        "off",
+        "--cache-type-k",
+        "q8_0",
+        "--cache-type-v",
+        "q8_0",
+        "--context-shift",
+        "--cache-prompt",
+        "--cache-reuse",
+        "16",
+        "--cont-batching",
+        "--parallel",
+        "4"
+      ],
+      "status": "oracle_failed",
+      "error": "Engine llama_server exited prematurely with code 1: llama_init_from_model: quantized V cache requires flash_attn to be enabled",
+      "trials": []
+    },
+    {
+      "row": "Row 8b",
+      "name": "kv_q4_f16_fa_off",
+      "oracle_flags": [
+        "--flash-attn",
+        "off",
+        "--cache-type-k",
+        "q4_0",
+        "--cache-type-v",
+        "f16"
+      ],
+      "stress_flags": [
+        "--flash-attn",
+        "off",
+        "--cache-type-k",
+        "q4_0",
+        "--cache-type-v",
+        "f16",
+        "--context-shift",
+        "--cache-prompt",
+        "--cache-reuse",
+        "16",
+        "--cont-batching",
+        "--parallel",
+        "4"
+      ],
+      "status": "ok",
+      "error": null,
+      "trials": [
+        {
+          "trial": 1,
+          "reproduced": true,
+          "bug_class": "linf_logprob_drift",
+          "victim_op_id": "op_000",
+          "max_coarse_kl": 1.883576,
+          "max_linf": 3.479375,
+          "http_4xx": 0,
+          "http_5xx": 0
+        },
+        {
+          "trial": 2,
+          "reproduced": true,
+          "bug_class": "linf_logprob_drift",
+          "victim_op_id": "op_000",
+          "max_coarse_kl": 1.883576,
+          "max_linf": 3.479375,
+          "http_4xx": 0,
+          "http_5xx": 0
+        },
+        {
+          "trial": 3,
+          "reproduced": true,
+          "bug_class": "linf_logprob_drift",
+          "victim_op_id": "op_001",
+          "max_coarse_kl": 1.883576,
+          "max_linf": 3.479375,
+          "http_4xx": 0,
+          "http_5xx": 0
+        }
+      ],
+      "teacher_forcing_mode": "checkpoint_prefix",
+      "repro_rate": "3/3",
+      "hits": 3,
+      "max_coarse_kl": 1.883576,
+      "max_linf": 3.479375
+    }
+  ]
+}

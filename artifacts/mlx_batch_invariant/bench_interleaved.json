@@ -1,0 +1,1069 @@
+{
+  "model": "mlx-community/Qwen3-0.6B-4bit",
+  "warmup": 1,
+  "iters_per_round": 3,
+  "rounds": 5,
+  "rotations": [
+    [
+      "AOT_0",
+      "JIT_0",
+      "JIT_1"
+    ],
+    [
+      "JIT_0",
+      "JIT_1",
+      "AOT_0"
+    ],
+    [
+      "JIT_1",
+      "AOT_0",
+      "JIT_0"
+    ],
+    [
+      "AOT_0",
+      "JIT_1",
+      "JIT_0"
+    ],
+    [
+      "JIT_0",
+      "AOT_0",
+      "JIT_1"
+    ]
+  ],
+  "initial_cooldown_s": 20,
+  "retry_cooldown_s": 40,
+  "retry_history": [
+    {
+      "retry": 1,
+      "cooldown_s": 40,
+      "drifted_workloads": [
+        "decode_B32",
+        "prefill_2048"
+      ]
+    }
+  ],
+  "worst_iqr_over_median": {
+    "value": 0.07149496647958489,
+    "workload": "prefill_512",
+    "config": "JIT_1"
+  },
+  "worst_abs_drift_ratio": {
+    "value": 0.08333559573765405,
+    "workload": "prefill_512",
+    "config": "AOT_0"
+  },
+  "b_ge_16_verdict": {
+    "B16_jit1_vs_jit0_pct": 4.111190329517844,
+    "B16_jit1_vs_aot0_pct": 4.604533780393682,
+    "B32_jit1_vs_jit0_pct": 12.17547129522817,
+    "B32_jit1_vs_aot0_pct": 12.112130206691669,
+    "speedup_survives_vs_jit0": true,
+    "speedup_survives_vs_aot0": true
+  },
+  "summary": {
+    "decode": {
+      "decode_M1": {
+        "configs": {
+          "AOT_0": {
+            "rounds": [
+              242.2999948345471,
+              238.729047729892,
+              237.49524144956743,
+              229.92853700824656,
+              237.74933138910768
+            ],
+            "median": 237.74933138910768,
+            "p25": 237.49524144956743,
+            "p75": 238.729047729892,
+            "iqr": 1.2338062803245577,
+            "iqr_over_median": 0.00518952576276765,
+            "round_drift_pct": -1.9140594082225508,
+            "abs_drift_ratio": 0.019140594082225508,
+            "drifted": false
+          },
+          "JIT_0": {
+            "rounds": [
+              245.74299458345217,
+              225.79583687341147,
+              243.5083661143952,
+              233.06496946208154,
+              241.69551260172614
+            ],
+            "median": 241.69551260172614,
+            "p25": 233.06496946208154,
+            "p75": 243.5083661143952,
+            "iqr": 10.443396652313652,
+            "iqr_over_median": 0.04320889759141961,
+            "round_drift_pct": -1.674620243527488,
+            "abs_drift_ratio": 0.01674620243527488,
+            "drifted": false
+          },
+          "JIT_1": {
+            "rounds": [
+              127.30091632275777,
+              125.47184680297153,
+              126.15991039689187,
+              124.96422325631868,
+              125.15827608753312
+            ],
+            "median": 125.47184680297153,
+            "p25": 125.15827608753312,
+            "p75": 126.15991039689187,
+            "iqr": 1.0016343093587494,
+            "iqr_over_median": 0.007982940674585081,
+            "round_drift_pct": -1.7076661337337575,
+            "abs_drift_ratio": 0.017076661337337574,
+            "drifted": false
+          }
+        },
+        "jit0_vs_aot0_pct": 1.659807491176502,
+        "jit1_vs_jit0_pct": -48.08681160343751,
+        "jit1_vs_aot0_pct": -47.225152613522795
+      },
+      "decode_B4": {
+        "configs": {
+          "AOT_0": {
+            "rounds": [
+              553.3406791864511,
+              551.4367580059929,
+              547.6031492871914,
+              539.6968385651663,
+              546.8182910932724
+            ],
+            "median": 547.6031492871914,
+            "p25": 546.8182910932724,
+            "p75": 551.4367580059929,
+            "iqr": 4.618466912720578,
+            "iqr_over_median": 0.008433967041154497,
+            "round_drift_pct": -1.1910793613347275,
+            "abs_drift_ratio": 0.011910793613347275,
+            "drifted": false
+          },
+          "JIT_0": {
+            "rounds": [
+              552.5517712113765,
+              553.0021634392446,
+              554.9796093572103,
+              545.8565763243588,
+              548.5140799318069
+            ],
+            "median": 552.5517712113765,
+            "p25": 548.5140799318069,
+            "p75": 553.0021634392446,
+            "iqr": 4.488083507437636,
+            "iqr_over_median": 0.008122466963771143,
+            "round_drift_pct": -0.7307353790066793,
+            "abs_drift_ratio": 0.007307353790066793,
+            "drifted": false
+          },
+          "JIT_1": {
+            "rounds": [
+              463.1459356128338,
+              454.8018776942023,
+              457.13615600881246,
+              455.07871476962373,
+              452.33707622538606
+            ],
+            "median": 455.07871476962373,
+            "p25": 454.8018776942023,
+            "p75": 457.13615600881246,
+            "iqr": 2.3342783146101738,
+            "iqr_over_median": 0.0051293946274588225,
+            "round_drift_pct": -2.3751625898213127,
+            "abs_drift_ratio": 0.023751625898213127,
+            "drifted": false
+          }
+        },
+        "jit0_vs_aot0_pct": 0.9036876304722962,
+        "jit1_vs_jit0_pct": -17.64052918119501,
+        "jit1_vs_aot0_pct": -16.89625683088303
+      },
+      "decode_B8": {
+        "configs": {
+          "AOT_0": {
+            "rounds": [
+              610.589479009622,
+              611.2710565491894,
+              605.2677375388388,
+              608.5708024672094,
+              603.01125919886
+            ],
+            "median": 608.5708024672094,
+            "p25": 605.2677375388388,
+            "p75": 610.589479009622,
+            "iqr": 5.321741470783195,
+            "iqr_over_median": 0.008744654605854078,
+            "round_drift_pct": -1.245248667868899,
+            "abs_drift_ratio": 0.01245248667868899,
+            "drifted": false
+          },
+          "JIT_0": {
+            "rounds": [
+              613.7483807010223,
+              615.1368753275698,
+              611.1687779665016,
+              601.8254457453701,
+              594.5437571108268
+            ],
+            "median": 611.1687779665016,
+            "p25": 601.8254457453701,
+            "p75": 613.7483807010223,
+            "iqr": 11.922934955652181,
+            "iqr_over_median": 0.019508416309030895,
+            "round_drift_pct": -3.142278251532022,
+            "abs_drift_ratio": 0.03142278251532022,
+            "drifted": false
+          },
+          "JIT_1": {
+            "rounds": [
+              853.9205851049346,
+              845.2505133157679,
+              847.4730270461415,
+              848.4761298112367,
+              817.4535640621244
+            ],
+            "median": 847.4730270461415,
+            "p25": 845.2505133157679,
+            "p75": 848.4761298112367,
+            "iqr": 3.2256164954687847,
+            "iqr_over_median": 0.003806158299470176,
+            "round_drift_pct": -4.303030288753332,
+            "abs_drift_ratio": 0.043030302887533324,
+            "drifted": false
+          }
+        },
+        "jit0_vs_aot0_pct": 0.42689782170943524,
+        "jit1_vs_jit0_pct": 38.664319513486646,
+        "jit1_vs_aot0_pct": 39.25627447297793
+      },
+      "decode_B16": {
+        "configs": {
+          "AOT_0": {
+            "rounds": [
+              707.5709830144165,
+              704.1015334642511,
+              699.2657002229171,
+              706.6549918428701,
+              655.0942774370133
+            ],
+            "median": 704.1015334642511,
+            "p25": 699.2657002229171,
+            "p75": 706.6549918428701,
+            "iqr": 7.389291619953042,
+            "iqr_over_median": 0.010494639293848682,
+            "round_drift_pct": -7.453002597397066,
+            "abs_drift_ratio": 0.07453002597397065,
+            "drifted": false
+          },
+          "JIT_0": {
+            "rounds": [
+              707.4380036283785,
+              707.905361170945,
+              708.1406498269006,
+              696.2169444431898,
+              650.2385827321456
+            ],
+            "median": 707.4380036283785,
+            "p25": 696.2169444431898,
+            "p75": 707.905361170945,
+            "iqr": 11.688416727755111,
+            "iqr_over_median": 0.016522178152440774,
+            "round_drift_pct": -8.085432306840012,
+            "abs_drift_ratio": 0.08085432306840012,
+            "drifted": false
+          },
+          "JIT_1": {
+            "rounds": [
+              746.1344367038446,
+              734.1244921786653,
+              745.9289164280515,
+              729.8820941569469,
+              736.5221264208825
+            ],
+            "median": 736.5221264208825,
+            "p25": 734.1244921786653,
+            "p75": 745.9289164280515,
+            "iqr": 11.804424249386216,
+            "iqr_over_median": 0.016027249998244623,
+            "round_drift_pct": -1.305094570569516,
+            "abs_drift_ratio": 0.013050945705695162,
+            "drifted": false
+          }
+        },
+        "jit0_vs_aot0_pct": 0.47386207891234156,
+        "jit1_vs_jit0_pct": 4.111190329517844,
+        "jit1_vs_aot0_pct": 4.604533780393682
+      },
+      "decode_B32": {
+        "configs": {
+          "AOT_0": {
+            "rounds": [
+              1048.0240293355237,
+              1044.2980227606947,
+              1045.2323270011354,
+              1045.489652471775,
+              1034.7069351936766
+            ],
+            "median": 1045.2323270011354,
+            "p25": 1044.2980227606947,
+            "p75": 1045.489652471775,
+            "iqr": 1.191629711080168,
+            "iqr_over_median": 0.001140062051562316,
+            "round_drift_pct": -1.2740798191780953,
+            "abs_drift_ratio": 0.012740798191780953,
+            "drifted": false
+          },
+          "JIT_0": {
+            "rounds": [
+              1043.9163380168325,
+              1043.1536031204605,
+              1044.642125305512,
+              1045.6146843746083,
+              1044.7262995469916
+            ],
+            "median": 1044.642125305512,
+            "p25": 1043.9163380168325,
+            "p75": 1044.7262995469916,
+            "iqr": 0.8099615301591712,
+            "iqr_over_median": 0.0007753483327338469,
+            "round_drift_pct": 0.07753483327338469,
+            "abs_drift_ratio": 0.0007753483327338469,
+            "drifted": false
+          },
+          "JIT_1": {
+            "rounds": [
+              1171.8322274099462,
+              1171.9046739021599,
+              1170.9768656737199,
+              1170.447431876595,
+              1172.0642071597542
+            ],
+            "median": 1171.8322274099462,
+            "p25": 1170.9768656737199,
+            "p75": 1171.9046739021599,
+            "iqr": 0.9278082284399716,
+            "iqr_over_median": 0.0007917585868846336,
+            "round_drift_pct": 0.01979632786860359,
+            "abs_drift_ratio": 0.0001979632786860359,
+            "drifted": false
+          }
+        },
+        "jit0_vs_aot0_pct": -0.05646607748123376,
+        "jit1_vs_jit0_pct": 12.17547129522817,
+        "jit1_vs_aot0_pct": 12.112130206691669
+      }
+    },
+    "prefill": {
+      "prefill_16": {
+        "configs": {
+          "AOT_0": {
+            "rounds": [
+              27.35808299621567,
+              27.19345799414441,
+              28.67337502539158,
+              27.14891600771807,
+              27.330500015523285
+            ],
+            "median": 27.330500015523285,
+            "p25": 27.19345799414441,
+            "p75": 27.35808299621567,
+            "iqr": 0.1646250020712614,
+            "iqr_over_median": 0.006023490312206402,
+            "round_drift_pct": -0.10092380555320957,
+            "abs_drift_ratio": 0.0010092380555320956,
+            "drifted": false
+          },
+          "JIT_0": {
+            "rounds": [
+              27.384957997128367,
+              27.66900000278838,
+              29.35066699865274,
+              28.1624999770429,
+              27.608915988821536
+            ],
+            "median": 27.66900000278838,
+            "p25": 27.608915988821536,
+            "p75": 28.1624999770429,
+            "iqr": 0.5535839882213622,
+            "iqr_over_median": 0.020007372444453147,
+            "round_drift_pct": 0.8094184526748318,
+            "abs_drift_ratio": 0.008094184526748318,
+            "drifted": false
+          },
+          "JIT_1": {
+            "rounds": [
+              34.253291989443824,
+              33.968208997976035,
+              34.25270802108571,
+              34.84920802293345,
+              34.71220799838193
+            ],
+            "median": 34.253291989443824,
+            "p25": 34.25270802108571,
+            "p75": 34.71220799838193,
+            "iqr": 0.4594999772962183,
+            "iqr_over_median": 0.013414768350961039,
+            "round_drift_pct": 1.339771981856613,
+            "abs_drift_ratio": 0.013397719818566129,
+            "drifted": false
+          }
+        },
+        "jit0_vs_aot0_pct": 1.238542972403844,
+        "jit1_vs_jit0_pct": 23.796638787060985,
+        "jit1_vs_aot0_pct": 25.329913356830296
+      },
+      "prefill_64": {
+        "configs": {
+          "AOT_0": {
+            "rounds": [
+              42.39912499906495,
+              42.38929200801067,
+              43.969749996904284,
+              42.434000002685934,
+              42.70383299444802
+            ],
+            "median": 42.434000002685934,
+            "p25": 42.39912499906495,
+            "p75": 42.70383299444802,
+            "iqr": 0.3047079953830689,
+            "iqr_over_median": 0.0071807511750903025,
+            "round_drift_pct": 0.7180751175090303,
+            "abs_drift_ratio": 0.0071807511750903025,
+            "drifted": false
+          },
+          "JIT_0": {
+            "rounds": [
+              42.36754099838436,
+              45.07808398921043,
+              46.10812501050532,
+              43.38879100396298,
+              42.953250027494505
+            ],
+            "median": 43.38879100396298,
+            "p25": 42.953250027494505,
+            "p75": 45.07808398921043,
+            "iqr": 2.1248339617159218,
+            "iqr_over_median": 0.04897195594875752,
+            "round_drift_pct": 1.3499086182342623,
+            "abs_drift_ratio": 0.013499086182342622,
+            "drifted": false
+          },
+          "JIT_1": {
+            "rounds": [
+              47.06408298807219,
+              47.44862497318536,
+              46.668666996993124,
+              46.022499998798594,
+              47.16429201653227
+            ],
+            "median": 47.06408298807219,
+            "p25": 46.668666996993124,
+            "p75": 47.16429201653227,
+            "iqr": 0.4956250195391476,
+            "iqr_over_median": 0.010530854700064117,
+            "round_drift_pct": 0.2129203887505513,
+            "abs_drift_ratio": 0.002129203887505513,
+            "drifted": false
+          }
+        },
+        "jit0_vs_aot0_pct": 2.2500612744888753,
+        "jit1_vs_jit0_pct": 8.470602427648927,
+        "jit1_vs_aot0_pct": 10.911257447078247
+      },
+      "prefill_128": {
+        "configs": {
+          "AOT_0": {
+            "rounds": [
+              67.66604099539109,
+              67.24208299419843,
+              69.30145900696516,
+              69.17320899083279,
+              67.7340000111144
+            ],
+            "median": 67.7340000111144,
+            "p25": 67.66604099539109,
+            "p75": 69.17320899083279,
+            "iqr": 1.507167995441705,
+            "iqr_over_median": 0.022251276983411512,
+            "round_drift_pct": 0.10033220496673241,
+            "abs_drift_ratio": 0.0010033220496673241,
+            "drifted": false
+          },
+          "JIT_0": {
+            "rounds": [
+              67.14149998151697,
+              67.62233300833032,
+              67.75945800472982,
+              67.64204098726623,
+              67.56566700641997
+            ],
+            "median": 67.62233300833032,
+            "p25": 67.56566700641997,
+            "p75": 67.64204098726623,
+            "iqr": 0.07637398084625602,
+            "iqr_over_median": 0.0011294194898133372,
+            "round_drift_pct": 0.6272587857191304,
+            "abs_drift_ratio": 0.006272587857191304,
+            "drifted": false
+          },
+          "JIT_1": {
+            "rounds": [
+              73.4178340062499,
+              74.62370800203644,
+              72.61516700964421,
+              72.17016600770876,
+              73.60670799971558
+            ],
+            "median": 73.4178340062499,
+            "p25": 72.61516700964421,
+            "p75": 73.60670799971558,
+            "iqr": 0.9915409900713712,
+            "iqr_over_median": 0.01350545141371187,
+            "round_drift_pct": 0.2572590107324584,
+            "abs_drift_ratio": 0.0025725901073245837,
+            "drifted": false
+          }
+        },
+        "jit0_vs_aot0_pct": -0.16486107828529975,
+        "jit1_vs_jit0_pct": 8.570394927376505,
+        "jit1_vs_aot0_pct": 8.391404603600623
+      },
+      "prefill_169": {
+        "configs": {
+          "AOT_0": {
+            "rounds": [
+              89.48170900112018,
+              92.48487500008196,
+              93.04633300052956,
+              89.72683400497772,
+              91.94299997761846
+            ],
+            "median": 91.94299997761846,
+            "p25": 89.72683400497772,
+            "p75": 92.48487500008196,
+            "iqr": 2.7580409951042384,
+            "iqr_over_median": 0.02999729175440897,
+            "round_drift_pct": 2.676974839952388,
+            "abs_drift_ratio": 0.026769748399523882,
+            "drifted": false
+          },
+          "JIT_0": {
+            "rounds": [
+              93.26900000451133,
+              94.01679199072532,
+              92.12300000945106,
+              93.85783298057504,
+              95.05387500394136
+            ],
+            "median": 93.85783298057504,
+            "p25": 93.26900000451133,
+            "p75": 94.01679199072532,
+            "iqr": 0.747791986213997,
+            "iqr_over_median": 0.0079672837361242,
+            "round_drift_pct": 1.9016793194015367,
+            "abs_drift_ratio": 0.019016793194015367,
+            "drifted": false
+          },
+          "JIT_1": {
+            "rounds": [
+              100.5842919985298,
+              101.7636250180658,
+              101.50112499832176,
+              101.04787498130463,
+              94.87258299486712
+            ],
+            "median": 101.04787498130463,
+            "p25": 100.5842919985298,
+            "p75": 101.50112499832176,
+            "iqr": 0.91683299979195,
+            "iqr_over_median": 0.009073253643004148,
+            "round_drift_pct": -5.65247809983084,
+            "abs_drift_ratio": 0.0565247809983084,
+            "drifted": false
+          }
+        },
+        "jit0_vs_aot0_pct": 2.0826305465589647,
+        "jit1_vs_jit0_pct": 7.660566808758149,
+        "jit1_vs_aot0_pct": 9.902738659715867
+      },
+      "prefill_512": {
+        "configs": {
+          "AOT_0": {
+            "rounds": [
+              215.5287500063423,
+              215.19454201916233,
+              220.99799997522496,
+              228.13616698840633,
+              233.94574999110773
+            ],
+            "median": 220.99799997522496,
+            "p25": 215.5287500063423,
+            "p75": 228.13616698840633,
+            "iqr": 12.607416982064024,
+            "iqr_over_median": 0.057047651940186704,
+            "round_drift_pct": 8.333559573765404,
+            "abs_drift_ratio": 0.08333559573765405,
+            "drifted": false
+          },
+          "JIT_0": {
+            "rounds": [
+              214.96149999438785,
+              217.0222919958178,
+              220.58583301259205,
+              224.87954201642424,
+              226.50591598358005
+            ],
+            "median": 220.58583301259205,
+            "p25": 217.0222919958178,
+            "p75": 224.87954201642424,
+            "iqr": 7.857250020606443,
+            "iqr_over_median": 0.03561992133990725,
+            "round_drift_pct": 5.233525576655321,
+            "abs_drift_ratio": 0.052335255766553214,
+            "drifted": false
+          },
+          "JIT_1": {
+            "rounds": [
+              221.7487909947522,
+              226.99091699905694,
+              222.82845800509676,
+              245.95179199241102,
+              239.05716600711457
+            ],
+            "median": 226.99091699905694,
+            "p25": 222.82845800509676,
+            "p75": 239.05716600711457,
+            "iqr": 16.22870800201781,
+            "iqr_over_median": 0.07149496647958489,
+            "round_drift_pct": 7.625139913609091,
+            "abs_drift_ratio": 0.07625139913609091,
+            "drifted": false
+          }
+        },
+        "jit0_vs_aot0_pct": -0.18650257589621422,
+        "jit1_vs_jit0_pct": 2.903669695822785,
+        "jit1_vs_aot0_pct": 2.7117517011483434
+      },
+      "prefill_2048": {
+        "configs": {
+          "AOT_0": {
+            "rounds": [
+              955.5304160166997,
+              946.9796250050422,
+              946.3333339954261,
+              957.2516669868492,
+              945.7025000010617
+            ],
+            "median": 946.9796250050422,
+            "p25": 946.3333339954261,
+            "p75": 955.5304160166997,
+            "iqr": 9.197082021273673,
+            "iqr_over_median": 0.009712016793629222,
+            "round_drift_pct": -1.0378170507718907,
+            "abs_drift_ratio": 0.010378170507718906,
+            "drifted": false
+          },
+          "JIT_0": {
+            "rounds": [
+              957.2898749902379,
+              956.8928340158891,
+              957.4848749907687,
+              990.2437500131782,
+              948.1179589929525
+            ],
+            "median": 957.2898749902379,
+            "p25": 956.8928340158891,
+            "p75": 957.4848749907687,
+            "iqr": 0.5920409748796374,
+            "iqr_over_median": 0.0006184552770765227,
+            "round_drift_pct": -0.9581127134953692,
+            "abs_drift_ratio": 0.009581127134953692,
+            "drifted": false
+          },
+          "JIT_1": {
+            "rounds": [
+              961.892291001277,
+              962.2321250208188,
+              951.6850000072736,
+              959.19041702291,
+              951.8042920099106
+            ],
+            "median": 959.19041702291,
+            "p25": 951.8042920099106,
+            "p75": 961.892291001277,
+            "iqr": 10.087998991366476,
+            "iqr_over_median": 0.010517201602865395,
+            "round_drift_pct": -1.0517201602865396,
+            "abs_drift_ratio": 0.010517201602865395,
+            "drifted": false
+          }
+        },
+        "jit0_vs_aot0_pct": 1.0887509839655525,
+        "jit1_vs_jit0_pct": 0.19853359805894463,
+        "jit1_vs_aot0_pct": 1.2894461185268662
+      }
+    }
+  },
+  "thermal_logs": [
+    {
+      "tag": "init",
+      "round": 1,
+      "config": "AOT_0",
+      "cooldown_s": 20,
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded",
+      "timestamp": "2026-11-28T07:27:15"
+    },
+    {
+      "tag": "init",
+      "round": 1,
+      "config": "JIT_0",
+      "cooldown_s": 20,
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded",
+      "timestamp": "2026-11-28T07:28:14"
+    },
+    {
+      "tag": "init",
+      "round": 1,
+      "config": "JIT_1",
+      "cooldown_s": 20,
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded",
+      "timestamp": "2026-11-28T07:29:13"
+    },
+    {
+      "tag": "init",
+      "round": 2,
+      "config": "JIT_0",
+      "cooldown_s": 20,
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded",
+      "timestamp": "2026-11-28T07:30:11"
+    },
+    {
+      "tag": "init",
+      "round": 2,
+      "config": "JIT_1",
+      "cooldown_s": 20,
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded",
+      "timestamp": "2026-11-28T07:31:09"
+    },
+    {
+      "tag": "init",
+      "round": 2,
+      "config": "AOT_0",
+      "cooldown_s": 20,
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded",
+      "timestamp": "2026-11-28T07:32:08"
+    },
+    {
+      "tag": "init",
+      "round": 3,
+      "config": "JIT_1",
+      "cooldown_s": 20,
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded",
+      "timestamp": "2026-11-28T07:33:07"
+    },
+    {
+      "tag": "init",
+      "round": 3,
+      "config": "AOT_0",
+      "cooldown_s": 20,
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded",
+      "timestamp": "2026-11-28T07:34:06"
+    },
+    {
+      "tag": "init",
+      "round": 3,
+      "config": "JIT_0",
+      "cooldown_s": 20,
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded",
+      "timestamp": "2026-11-28T07:35:05"
+    },
+    {
+      "tag": "init",
+      "round": 4,
+      "config": "AOT_0",
+      "cooldown_s": 20,
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded",
+      "timestamp": "2026-11-28T07:36:05"
+    },
+    {
+      "tag": "init",
+      "round": 4,
+      "config": "JIT_1",
+      "cooldown_s": 20,
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded",
+      "timestamp": "2026-11-28T07:37:05"
+    },
+    {
+      "tag": "init",
+      "round": 4,
+      "config": "JIT_0",
+      "cooldown_s": 20,
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded",
+      "timestamp": "2026-11-28T07:38:04"
+    },
+    {
+      "tag": "init",
+      "round": 5,
+      "config": "JIT_0",
+      "cooldown_s": 20,
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded",
+      "timestamp": "2026-11-28T07:39:04"
+    },
+    {
+      "tag": "init",
+      "round": 5,
+      "config": "AOT_0",
+      "cooldown_s": 20,
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded",
+      "timestamp": "2026-11-28T07:40:05"
+    },
+    {
+      "tag": "init",
+      "round": 5,
+      "config": "JIT_1",
+      "cooldown_s": 20,
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded",
+      "timestamp": "2026-11-28T07:41:07"
+    },
+    {
+      "tag": "retry1_decode_B32",
+      "round": 1,
+      "config": "AOT_0",
+      "cooldown_s": 40,
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded",
+      "timestamp": "2026-11-28T07:42:27"
+    },
+    {
+      "tag": "retry1_decode_B32",
+      "round": 1,
+      "config": "JIT_0",
+      "cooldown_s": 40,
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded",
+      "timestamp": "2026-11-28T07:43:20"
+    },
+    {
+      "tag": "retry1_decode_B32",
+      "round": 1,
+      "config": "JIT_1",
+      "cooldown_s": 40,
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded",
+      "timestamp": "2026-11-28T07:44:13"
+    },
+    {
+      "tag": "retry1_decode_B32",
+      "round": 2,
+      "config": "JIT_0",
+      "cooldown_s": 40,
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded",
+      "timestamp": "2026-11-28T07:45:04"
+    },
+    {
+      "tag": "retry1_decode_B32",
+      "round": 2,
+      "config": "JIT_1",
+      "cooldown_s": 40,
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded",
+      "timestamp": "2026-11-28T07:45:56"
+    },
+    {
+      "tag": "retry1_decode_B32",
+      "round": 2,
+      "config": "AOT_0",
+      "cooldown_s": 40,
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded",
+      "timestamp": "2026-11-28T07:46:48"
+    },
+    {
+      "tag": "retry1_decode_B32",
+      "round": 3,
+      "config": "JIT_1",
+      "cooldown_s": 40,
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded",
+      "timestamp": "2026-11-28T07:47:40"
+    },
+    {
+      "tag": "retry1_decode_B32",
+      "round": 3,
+      "config": "AOT_0",
+      "cooldown_s": 40,
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded",
+      "timestamp": "2026-11-28T07:48:32"
+    },
+    {
+      "tag": "retry1_decode_B32",
+      "round": 3,
+      "config": "JIT_0",
+      "cooldown_s": 40,
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded",
+      "timestamp": "2026-11-28T07:49:24"
+    },
+    {
+      "tag": "retry1_decode_B32",
+      "round": 4,
+      "config": "AOT_0",
+      "cooldown_s": 40,
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded",
+      "timestamp": "2026-11-28T07:50:16"
+    },
+    {
+      "tag": "retry1_decode_B32",
+      "round": 4,
+      "config": "JIT_1",
+      "cooldown_s": 40,
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded",
+      "timestamp": "2026-11-28T07:51:09"
+    },
+    {
+      "tag": "retry1_decode_B32",
+      "round": 4,
+      "config": "JIT_0",
+      "cooldown_s": 40,
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded",
+      "timestamp": "2026-11-28T07:52:00"
+    },
+    {
+      "tag": "retry1_decode_B32",
+      "round": 5,
+      "config": "JIT_0",
+      "cooldown_s": 40,
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded",
+      "timestamp": "2026-11-28T07:52:53"
+    },
+    {
+      "tag": "retry1_decode_B32",
+      "round": 5,
+      "config": "AOT_0",
+      "cooldown_s": 40,
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded",
+      "timestamp": "2026-11-28T07:53:45"
+    },
+    {
+      "tag": "retry1_decode_B32",
+      "round": 5,
+      "config": "JIT_1",
+      "cooldown_s": 40,
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded",
+      "timestamp": "2026-11-28T07:54:37"
+    },
+    {
+      "tag": "retry1_prefill_2048",
+      "round": 1,
+      "config": "AOT_0",
+      "cooldown_s": 40,
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded",
+      "timestamp": "2026-11-28T07:55:29"
+    },
+    {
+      "tag": "retry1_prefill_2048",
+      "round": 1,
+      "config": "JIT_0",
+      "cooldown_s": 40,
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded",
+      "timestamp": "2026-11-28T07:56:15"
+    },
+    {
+      "tag": "retry1_prefill_2048",
+      "round": 1,
+      "config": "JIT_1",
+      "cooldown_s": 40,
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded",
+      "timestamp": "2026-11-28T07:57:01"
+    },
+    {
+      "tag": "retry1_prefill_2048",
+      "round": 2,
+      "config": "JIT_0",
+      "cooldown_s": 40,
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded",
+      "timestamp": "2026-11-28T07:57:47"
+    },
+    {
+      "tag": "retry1_prefill_2048",
+      "round": 2,
+      "config": "JIT_1",
+      "cooldown_s": 40,
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded",
+      "timestamp": "2026-11-28T07:58:34"
+    },
+    {
+      "tag": "retry1_prefill_2048",
+      "round": 2,
+      "config": "AOT_0",
+      "cooldown_s": 40,
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded",
+      "timestamp": "2026-11-28T07:59:20"
+    },
+    {
+      "tag": "retry1_prefill_2048",
+      "round": 3,
+      "config": "JIT_1",
+      "cooldown_s": 40,
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded",
+      "timestamp": "2026-11-28T08:00:06"
+    },
+    {
+      "tag": "retry1_prefill_2048",
+      "round": 3,
+      "config": "AOT_0",
+      "cooldown_s": 40,
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded",
+      "timestamp": "2026-11-28T08:00:52"
+    },
+    {
+      "tag": "retry1_prefill_2048",
+      "round": 3,
+      "config": "JIT_0",
+      "cooldown_s": 40,
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded",
+      "timestamp": "2026-11-28T08:01:38"
+    },
+    {
+      "tag": "retry1_prefill_2048",
+      "round": 4,
+      "config": "AOT_0",
+      "cooldown_s": 40,
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded",
+      "timestamp": "2026-11-28T08:02:24"
+    },
+    {
+      "tag": "retry1_prefill_2048",
+      "round": 4,
+      "config": "JIT_1",
+      "cooldown_s": 40,
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded",
+      "timestamp": "2026-11-28T08:03:10"
+    },
+    {
+      "tag": "retry1_prefill_2048",
+      "round": 4,
+      "config": "JIT_0",
+      "cooldown_s": 40,
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded",
+      "timestamp": "2026-11-28T08:03:56"
+    },
+    {
+      "tag": "retry1_prefill_2048",
+      "round": 5,
+      "config": "JIT_0",
+      "cooldown_s": 40,
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded",
+      "timestamp": "2026-11-28T08:04:43"
+    },
+    {
+      "tag": "retry1_prefill_2048",
+      "round": 5,
+      "config": "AOT_0",
+      "cooldown_s": 40,
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded",
+      "timestamp": "2026-11-28T08:05:28"
+    },
+    {
+      "tag": "retry1_prefill_2048",
+      "round": 5,
+      "config": "JIT_1",
+      "cooldown_s": 40,
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded",
+      "timestamp": "2026-11-28T08:06:15"
+    }
+  ]
+}

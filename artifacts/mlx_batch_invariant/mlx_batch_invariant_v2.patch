@@ -1,0 +1,165 @@
+diff --git a/mlx/backend/metal/kernels/quantized.h b/mlx/backend/metal/kernels/quantized.h
+index 48fe55c..aa6230b 100644
+--- a/mlx/backend/metal/kernels/quantized.h
++++ b/mlx/backend/metal/kernels/quantized.h
+@@ -1337,7 +1337,9 @@ template <
+     typename U = T,
+     const int BM = 32,
+     const int BK = 32,
+-    const int BN = 32>
++    const int BN = 32,
++    const int WM = 2,
++    const int WN = 2>
+ METAL_FUNC void qmm_t_impl(
+     const device uint32_t* w,
+     const device T* scales,
+@@ -1359,8 +1361,6 @@ METAL_FUNC void qmm_t_impl(
+ 
+   (void)lid;
+ 
+-  constexpr int WM = 2;
+-  constexpr int WN = 2;
+   constexpr int pack_factor = get_pack_factor<bits, 8>();
+   constexpr int bytes_per_pack = get_bytes_per_pack<bits>();
+ 
+@@ -2043,7 +2043,9 @@ template <
+     const bool has_global_scale = false,
+     const int BM = 32,
+     const int BK = 32,
+-    const int BN = 32>
++    const int BN = 32,
++    const int WM = 2,
++    const int WN = 2>
+ [[kernel]] void affine_qmm_t(
+     const device uint32_t* w [[buffer(0)]],
+     const device T* scales [[buffer(1)]],
+@@ -2090,7 +2092,7 @@ template <
+         b_strides,
+         tid);
+   }
+-  qmm_t_impl<T, group_size, bits, aligned_N, T, BM, BK, BN>(
++  qmm_t_impl<T, group_size, bits, aligned_N, T, BM, BK, BN, WM, WN>(
+       w,
+       scales,
+       biases,
+diff --git a/mlx/backend/metal/quantized.cpp b/mlx/backend/metal/quantized.cpp
+index 3a58678..e68750e 100644
+--- a/mlx/backend/metal/quantized.cpp
++++ b/mlx/backend/metal/quantized.cpp
+@@ -1102,12 +1102,21 @@ void qmm(
+   int wn = 2;
+   int bm = 32;
+   int bn = 32;
++  int bk = 32;
++  bool use_narrow_m =
++      env::batch_invariant_enabled() && transpose && mode == "affine" && M <= 8;
++  if (use_narrow_m) {
++    bm = 8;
++    bn = 64;
++    wm = 1;
++    wn = 4;
++  }
+   MTL::Size group_dims(32, wn, wm);
+   MTL::Size grid_dims((N + bn - 1) / bn, (M + bm - 1) / bm, B);
+ 
+   std::string kname;
+   kname.reserve(64);
+-  bool aligned = N % 32 == 0;
++  bool aligned = N % bn == 0;
+   bool batched = B > 1;
+   std::string type_string = get_type_string(x.dtype());
+   concatenate(
+@@ -1118,23 +1127,43 @@ void qmm(
+       group_size,
+       "_b_",
+       bits,
++      use_narrow_m ? "_bm8_bn64_wm1_wn4" : "",
+       transpose ? (aligned ? "_alN_true" : "_alN_false") : "",
+       batched ? "_batch_1" : "_batch_0",
+       global_scale ? "_hgs" : "");
+   std::string template_def;
+   MTL::ComputePipelineState* kernel;
+   if (transpose) {
+-    kernel = get_quantized_kernel_wrapped(
+-        d,
+-        kname,
+-        "qmm_t",
+-        mode,
+-        type_string,
+-        group_size,
+-        bits,
+-        aligned,
+-        batched,
+-        global_scale.has_value());
++    if (use_narrow_m) {
++      kernel = get_quantized_kernel_wrapped(
++          d,
++          kname,
++          "qmm_t",
++          mode,
++          type_string,
++          group_size,
++          bits,
++          aligned,
++          batched,
++          global_scale.has_value(),
++          bm,
++          bk,
++          bn,
++          wm,
++          wn);
++    } else {
++      kernel = get_quantized_kernel_wrapped(
++          d,
++          kname,
++          "qmm_t",
++          mode,
++          type_string,
++          group_size,
++          bits,
++          aligned,
++          batched,
++          global_scale.has_value());
++    }
+   } else {
+     kernel = get_quantized_kernel_wrapped(
+         d, kname, "qmm_n", mode, type_string, group_size, bits, batched);
+@@ -2009,7 +2038,8 @@ void GatherQMM::eval_gpu(const std::vector<array>& inputs, array& out) {
+   // matmuls and reuse reading x and w.
+   //
+   // TODO: Tune 16 and 4 here a bit better.
+-  if (M == 1 && B >= 16 && right_sorted_ == true && B / E >= 4) {
++  if (!env::batch_invariant_enabled() && M == 1 && B >= 16 &&
++      right_sorted_ == true && B / E >= 4) {
+     gather_qmm_rhs(
+         x,
+         w,
+@@ -2031,7 +2061,7 @@ void GatherQMM::eval_gpu(const std::vector<array>& inputs, array& out) {
+   }
+ 
+   // It is a matrix matrix product
+-  if (M >= vector_limit) {
++  if (env::batch_invariant_enabled() || M >= vector_limit) {
+     gather_qmm(
+         x,
+         w,
+@@ -2230,7 +2260,8 @@ void GatherQQMM::eval_gpu(const std::vector<array>& inputs, array& out) {
+       x.dtype() == bfloat16 && w_q.ndim() == 3 &&
+       K % (metal::is_nax_available() ? 64 : 32) == 0;
+ 
+-  if (use_matrix_kernels && M == 1 && B >= 16 && right_sorted_) {
++  if (!env::batch_invariant_enabled() && use_matrix_kernels && M == 1 &&
++      B >= 16 && right_sorted_) {
+     int E = w_q.size() / w_q.shape(-1) / w_q.shape(-2);
+     if (B / E >= 4) {
+       gather_qmm_rhs(
+@@ -2254,7 +2285,8 @@ void GatherQQMM::eval_gpu(const std::vector<array>& inputs, array& out) {
+     }
+   }
+ 
+-  if (use_matrix_kernels && M >= get_qmv_batch_limit(K, N, d)) {
++  if (use_matrix_kernels &&
++      (env::batch_invariant_enabled() || M >= get_qmv_batch_limit(K, N, d))) {
+     gather_qmm(
+         x,
+         w_q,

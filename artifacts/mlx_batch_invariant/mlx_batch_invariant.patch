@@ -1,0 +1,282 @@
+diff --git a/mlx/backend/metal/matmul.cpp b/mlx/backend/metal/matmul.cpp
+index 3de3ffd..a3842ca 100644
+--- a/mlx/backend/metal/matmul.cpp
++++ b/mlx/backend/metal/matmul.cpp
+@@ -110,7 +110,23 @@ ensure_batch_contiguous(const array& x, metal::Device& d, const Stream& s) {
+       wn = 2;                                                             \
+     }                                                                     \
+   } else if (devc == 'd') { /* Large device */                            \
+-    if ((size_t)batch_size_out * M * N >= 1ul << 20) { /* large matmul */ \
++    if (env::batch_invariant_enabled()) {                                 \
++      if (out.dtype() != float32) {                                       \
++        if (!transpose_a && transpose_b) {                                \
++          bm = 64;                                                        \
++          bn = 32;                                                        \
++          bk = 32;                                                        \
++          wm = 2;                                                         \
++          wn = 2;                                                         \
++        } else {                                                          \
++          bm = 64;                                                        \
++          bn = 64;                                                        \
++          bk = 16;                                                        \
++          wm = 1;                                                         \
++          wn = 2;                                                         \
++        }                                                                 \
++      }                                                                   \
++    } else if ((size_t)batch_size_out * M * N >= 1ul << 20) { /* large matmul */ \
+       if (out.dtype() != float32) { /* half and bfloat */                 \
+         if (2 * std::max(M, N) > K) { /* Reasonable K */                  \
+           bm = 64;                                                        \
+@@ -210,12 +226,15 @@ void steel_matmul_regular_axpby_nax(
+   // Temp routing for larger devices
+   char devc = d.get_architecture().back();
+   if (devc == 's' || devc == 'c') {
+-    bk = (K >= 8192 && K > (M + N)) ? 64 : 256;
++    bk = (K >= 8192 &&
++          K > (env::batch_invariant_enabled() ? N : (M + N)))
++        ? 64
++        : 256;
+ 
+     bm = 64;
+     wm = 2;
+   } else if (devc == 'd') {
+-    if (N > M) {
++    if (!env::batch_invariant_enabled() && N > M) {
+       bm = 128;
+       bn = 64;
+ 
+@@ -247,7 +266,8 @@ void steel_matmul_regular_axpby_nax(
+   const bool has_batch = (batch_shape.size() > 1);
+   const bool use_out_source = CHECK_AB && (alpha != 0.0f || beta != 1.0f);
+   const bool do_axpby = use_out_source && (alpha != 1.0f || beta != 1.0f);
+-  const bool align_M = (M % bm) == 0;
++  const bool align_M =
++      env::batch_invariant_enabled() ? false : ((M % bm) == 0);
+   const bool align_N = (N % bn) == 0;
+   const bool align_K = (K % bk) == 0;
+ 
+@@ -293,11 +313,11 @@ void steel_matmul_regular_axpby_nax(
+   int tm = (M + bm - 1) / bm;
+ 
+   // TODO: Explore device-based tuning for swizzle
+-  int swizzle_log = tm <= 3 ? 0 : 1;
++  int swizzle_log = env::batch_invariant_enabled() ? 1 : (tm <= 3 ? 0 : 1);
+   if (devc == 's' || devc == 'c') {
+     swizzle_log = 2;
+   } else if (devc == 'd') {
+-    swizzle_log = (M > N) ? 0 : 2;
++    swizzle_log = env::batch_invariant_enabled() ? 2 : ((M > N) ? 0 : 2);
+   }
+ 
+   // Prepare steel matmul params
+@@ -408,7 +428,8 @@ void steel_matmul_regular_axpby(
+   const bool has_batch = (batch_shape.size() > 1);
+   const bool use_out_source = CHECK_AB && (alpha != 0.0f || beta != 1.0f);
+   const bool do_axpby = use_out_source && (alpha != 1.0f || beta != 1.0f);
+-  const bool align_M = (M % bm) == 0;
++  const bool align_M =
++      env::batch_invariant_enabled() ? false : ((M % bm) == 0);
+   const bool align_N = (N % bn) == 0;
+   const bool align_K = (K % bk) == 0;
+ 
+@@ -748,7 +769,8 @@ void steel_gemm_splitk_axpby_nax(
+   C_split.set_data(allocator::malloc(C_split.nbytes()));
+   copies.push_back(C_split);
+ 
+-  const bool align_M = (M % bm) == 0;
++  const bool align_M =
++      env::batch_invariant_enabled() ? false : ((M % bm) == 0);
+   const bool align_N = (N % bn) == 0;
+   const bool align_K = (K % bk) == 0;
+ 
+@@ -969,8 +991,8 @@ void steel_matmul_axpby(
+ 
+   // Case 1: Small M×N with large K, use SIMD split-K
+   // Max and Ultra dispatch larger sizes to splitk
+-  if (!use_nax && batch_size_out == 1 && (_tm * _tn) <= min_tmn_threshold &&
+-      _tk >= 8 && K >= std::max(M, N)) {
++  if (!env::batch_invariant_enabled() && !use_nax && batch_size_out == 1 &&
++      (_tm * _tn) <= min_tmn_threshold && _tk >= 8 && K >= std::max(M, N)) {
+     return steel_gemm_splitk_axpby<CHECK_AB>(
+         /* const Stream& s = */ s,
+         /* metal::Device& d = */ d,
+@@ -992,9 +1014,9 @@ void steel_matmul_axpby(
+   }
+ 
+   // Case 2: Few output rows or columns, small tiles with A in registers
+-  if (use_nax && batch_size_out == 1 && !transpose_a &&
+-      (N <= 64 || (M <= 64 && transpose_b)) && out.dtype() != float32 &&
+-      (transpose_b || int64_t(K) * ldb <= INT_MAX)) {
++  if (!env::batch_invariant_enabled() && use_nax && batch_size_out == 1 &&
++      !transpose_a && (N <= 64 || (M <= 64 && transpose_b)) &&
++      out.dtype() != float32 && (transpose_b || int64_t(K) * ldb <= INT_MAX)) {
+     int sn = M < 2048 ? 1 : 2, ks = 4 / sn;
+     std::ostringstream kname;
+     kname << "steel_gemm_thin_nax_n" << (transpose_b ? 't' : 'n') << "_"
+@@ -1047,7 +1069,7 @@ void steel_matmul_axpby(
+   }
+ 
+   // Case 3: Large K with sufficient M, N, and NAX is available, use NAX split-K
+-  if (use_nax && batch_size_out == 1 &&
++  if (!env::batch_invariant_enabled() && use_nax && batch_size_out == 1 &&
+       (K >= 3 * std::max(M, N) ||
+        (std::max(M, N) <= 1024 && K > 2 * std::max(M, N)))) {
+     return steel_gemm_splitk_axpby_nax<CHECK_AB>(
+@@ -1581,7 +1603,8 @@ void Matmul::eval_gpu(const std::vector<array>& inputs, array& out) {
+   // Keep a vector with copies to be cleared in the completed buffer to release
+   // the arrays
+   std::vector<array> copies;
+-  auto [a_transposed, a_cols, a] = check_transpose(copies, s, a_pre, M == 1);
++  auto [a_transposed, a_cols, a] =
++      check_transpose(copies, s, a_pre, !env::batch_invariant_enabled() && M == 1);
+   auto [b_transposed, b_cols, b] = check_transpose(copies, s, b_pre, N == 1);
+ 
+   /////////////////////////////////////////////////////////////////////////////
+@@ -1606,7 +1629,8 @@ void Matmul::eval_gpu(const std::vector<array>& inputs, array& out) {
+   /////////////////////////////////////////////////////////////////////////////
+   // Gemv specialization
+ 
+-  if (M == 1 && N == 1 && batch_size_out == 1 && a.flags().row_contiguous &&
++  if (!env::batch_invariant_enabled() && M == 1 && N == 1 &&
++      batch_size_out == 1 && a.flags().row_contiguous &&
+       b.flags().row_contiguous && a.dtype() != complex64) {
+     return dot_product(
+         /* const Stream& s = */ s,
+@@ -1619,7 +1643,7 @@ void Matmul::eval_gpu(const std::vector<array>& inputs, array& out) {
+   }
+   // The wide gemv route streams the weight matrix once per <= 5 input
+   // vectors instead of running a row-padded GEMM tile.
+-  if (!a_transposed && b_transposed &&
++  if (!env::batch_invariant_enabled() && !a_transposed && b_transposed &&
+       gemv_wide(
+           /* const Stream& s = */ s,
+           /* metal::Device& d = */ d,
+@@ -1644,7 +1668,7 @@ void Matmul::eval_gpu(const std::vector<array>& inputs, array& out) {
+   }
+ 
+   // Route to gemv if needed
+-  if (std::min(M, N) == 1) {
++  if (!env::batch_invariant_enabled() && std::min(M, N) == 1) {
+     return gemv(
+         /* const Stream& s = */ s,
+         /* metal::Device& d = */ d,
+@@ -1742,7 +1766,8 @@ void AddMM::eval_gpu(const std::vector<array>& inputs, array& out) {
+   // Keep a vector with copies to be cleared in the completed buffer to release
+   // the arrays
+   std::vector<array> copies;
+-  auto [transpose_a, a_cols, a] = check_transpose(copies, s, a_pre, M == 1);
++  auto [transpose_a, a_cols, a] =
++      check_transpose(copies, s, a_pre, !env::batch_invariant_enabled() && M == 1);
+   auto [transpose_b, b_cols, b] = check_transpose(copies, s, b_pre, N == 1);
+ 
+   array c = c_pre;
+@@ -1777,7 +1802,7 @@ void AddMM::eval_gpu(const std::vector<array>& inputs, array& out) {
+ 
+   // The wide gemv route streams the weight matrix once per <= 5 input
+   // vectors instead of running a row-padded GEMM tile.
+-  if (!transpose_a && transpose_b &&
++  if (!env::batch_invariant_enabled() && !transpose_a && transpose_b &&
+       gemv_wide(
+           /* const Stream& s = */ s,
+           /* metal::Device& d = */ d,
+@@ -1802,7 +1827,7 @@ void AddMM::eval_gpu(const std::vector<array>& inputs, array& out) {
+   }
+ 
+   // Route to gemv if needed
+-  if (std::min(M, N) == 1) {
++  if (!env::batch_invariant_enabled() && std::min(M, N) == 1) {
+     return gemv_axbpy(
+         /* const Stream& s = */ s,
+         /* metal::Device& d = */ d,
+@@ -1891,7 +1916,8 @@ void BlockMaskedMM::eval_gpu(const std::vector<array>& inputs, array& out) {
+   // Keep a vector with copies to be cleared in the completed buffer to release
+   // the arrays
+   std::vector<array> copies;
+-  auto [transpose_a, a_cols, a] = check_transpose(copies, s, a_pre, M == 1);
++  auto [transpose_a, a_cols, a] =
++      check_transpose(copies, s, a_pre, !env::batch_invariant_enabled() && M == 1);
+   auto [transpose_b, b_cols, b] = check_transpose(copies, s, b_pre, N == 1);
+ 
+   int lda = a_cols;
+@@ -1957,7 +1983,7 @@ void BlockMaskedMM::eval_gpu(const std::vector<array>& inputs, array& out) {
+   // Gemv specialization
+ 
+   // Route to gemv if needed
+-  if (std::min(M, N) == 1) {
++  if (!env::batch_invariant_enabled() && std::min(M, N) == 1) {
+     // Collect problem info
+     bool is_b_matrix = N != 1;
+ 
+@@ -2825,7 +2851,8 @@ void gather_mm(
+   GEMM_TPARAM_MACRO(devc)
+ 
+   const bool has_batch = batch_ndim > 1;
+-  const bool align_M = (M % bm) == 0;
++  const bool align_M =
++      env::batch_invariant_enabled() ? false : ((M % bm) == 0);
+   const bool align_N = (N % bn) == 0;
+   const bool align_K = (K % bk) == 0;
+ 
+@@ -3043,7 +3070,8 @@ void segmented_mm(
+   bool use_nax = metal::is_nax_available() &&
+       (env::enable_tf32() || out.dtype() != float32);
+ 
+-  const bool align_M = (M % bm) == 0;
++  const bool align_M =
++      env::batch_invariant_enabled() ? false : ((M % bm) == 0);
+   const bool align_N = (N % bn) == 0;
+ 
+   metal::MTLFCList func_consts = {
+diff --git a/mlx/backend/metal/quantized.cpp b/mlx/backend/metal/quantized.cpp
+index 052dd76..3a58678 100644
+--- a/mlx/backend/metal/quantized.cpp
++++ b/mlx/backend/metal/quantized.cpp
+@@ -851,7 +851,7 @@ void qmm_nax(
+   int wn = 2;
+   // Use smaller bm when one block covers all of M. Only qmm_t_nax has a 32-row
+   // instantiation.
+-  int bm = (transpose && M <= 32) ? 32 : 64;
++  int bm = (!env::batch_invariant_enabled() && transpose && M <= 32) ? 32 : 64;
+   int bn = 64;
+   int bk = 64;
+   MTL::Size group_dims(32, wn, wm);
+@@ -1906,10 +1906,10 @@ void QuantizedMatmul::eval_gpu(const std::vector<array>& inputs, array& out) {
+   int vector_limit = transpose_ ? get_qmv_batch_limit(K, N, d) : 4;
+   auto mode = quantization_mode_to_string(mode_);
+   // It is a matrix matrix product.
+-  if (M >= vector_limit) {
++  if (env::batch_invariant_enabled() || M >= vector_limit) {
+     // Use split-K qmm for small M with transposed weights (non-batched only)
+     int B = out.size() / M / N;
+-    if (transpose_ && B == 1) {
++    if (!env::batch_invariant_enabled() && transpose_ && B == 1) {
+       qmm_splitk(
+           x, w, scales, biases, out, group_size_, bits_, M, N, K, d, s, mode);
+       return;
+diff --git a/mlx/utils.h b/mlx/utils.h
+index 4b7e6d1..8bf1653 100644
+--- a/mlx/utils.h
++++ b/mlx/utils.h
+@@ -2,6 +2,7 @@
+ 
+ #pragma once
+ 
++#include <cstdlib>
+ #include <exception>
+ #include <limits>
+ #include <sstream>
+@@ -227,6 +228,14 @@ inline bool enable_tf32() {
+   return enable_tf32_;
+ }
+ 
++inline bool batch_invariant_enabled() {
++  static bool enabled_ = []() {
++    const char* val = std::getenv("MLX_BATCH_INVARIANT");
++    return val != nullptr && std::string_view(val) == "1";
++  }();
++  return enabled_;
++}
++
+ inline int nccl_timeout(int default_value) {
+   static int nccl_timeout = get_var("MLX_NCCL_TIMEOUT", default_value);
+   return nccl_timeout;

@@ -1,0 +1,58 @@
+{
+  "comparisons_vs_conc_1": {
+    "conc_2": {
+      "echo_true_cmp": {
+        "positions": 23,
+        "divergent_positions": 0,
+        "top1_flips": 0,
+        "max_coarse_kl_lower_bound": 0.0,
+        "max_linf": 0.0
+      },
+      "echo_false_cmp": {
+        "positions": 32,
+        "divergent_positions": 0,
+        "top1_flips": 0,
+        "max_coarse_kl_lower_bound": 0.0,
+        "max_linf": 0.0
+      },
+      "greedy_tokens_identical": true
+    },
+    "conc_4": {
+      "echo_true_cmp": {
+        "positions": 23,
+        "divergent_positions": 0,
+        "top1_flips": 0,
+        "max_coarse_kl_lower_bound": 0.0,
+        "max_linf": 0.0
+      },
+      "echo_false_cmp": {
+        "positions": 32,
+        "divergent_positions": 0,
+        "top1_flips": 0,
+        "max_coarse_kl_lower_bound": 0.0,
+        "max_linf": 0.0
+      },
+      "greedy_tokens_identical": true
+    },
+    "conc_8": {
+      "echo_true_cmp": {
+        "positions": 23,
+        "divergent_positions": 0,
+        "top1_flips": 0,
+        "max_coarse_kl_lower_bound": 0.0,
+        "max_linf": 0.0
+      },
+      "echo_false_cmp": {
+        "positions": 32,
+        "divergent_positions": 0,
+        "top1_flips": 0,
+        "max_coarse_kl_lower_bound": 0.0,
+        "max_linf": 0.0
+      },
+      "greedy_tokens_identical": true
+    }
+  },
+  "target_prompt_echo_positions": 23,
+  "target_gen_tokens_count": 32,
+  "baseline_gen_text": " Also, explain the difference between a process and a process manager in a single sentence.\n**A single sentence explaining the difference between a process and a thread in an"
+}

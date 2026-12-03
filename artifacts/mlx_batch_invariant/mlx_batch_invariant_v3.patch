@@ -1,0 +1,152 @@
+diff --git a/mlx/backend/metal/device.cpp b/mlx/backend/metal/device.cpp
+index 493e8e3..2238022 100644
+--- a/mlx/backend/metal/device.cpp
++++ b/mlx/backend/metal/device.cpp
+@@ -979,6 +979,9 @@ bool is_nax_available() {
+ #ifdef MLX_METAL_NO_NAX
+   return false;
+ #else
++  if (env::batch_invariant_enabled()) {
++    return false;
++  }
+   auto _check_nax = []() {
+     bool can_use_nax = false;
+     if (__builtin_available(
+diff --git a/mlx/backend/metal/matmul.cpp b/mlx/backend/metal/matmul.cpp
+index a3842ca..1adf384 100644
+--- a/mlx/backend/metal/matmul.cpp
++++ b/mlx/backend/metal/matmul.cpp
+@@ -226,15 +226,12 @@ void steel_matmul_regular_axpby_nax(
+   // Temp routing for larger devices
+   char devc = d.get_architecture().back();
+   if (devc == 's' || devc == 'c') {
+-    bk = (K >= 8192 &&
+-          K > (env::batch_invariant_enabled() ? N : (M + N)))
+-        ? 64
+-        : 256;
++    bk = (K >= 8192 && K > (M + N)) ? 64 : 256;
+ 
+     bm = 64;
+     wm = 2;
+   } else if (devc == 'd') {
+-    if (!env::batch_invariant_enabled() && N > M) {
++    if (N > M) {
+       bm = 128;
+       bn = 64;
+ 
+@@ -266,8 +263,7 @@ void steel_matmul_regular_axpby_nax(
+   const bool has_batch = (batch_shape.size() > 1);
+   const bool use_out_source = CHECK_AB && (alpha != 0.0f || beta != 1.0f);
+   const bool do_axpby = use_out_source && (alpha != 1.0f || beta != 1.0f);
+-  const bool align_M =
+-      env::batch_invariant_enabled() ? false : ((M % bm) == 0);
++  const bool align_M = (M % bm) == 0;
+   const bool align_N = (N % bn) == 0;
+   const bool align_K = (K % bk) == 0;
+ 
+@@ -313,11 +309,11 @@ void steel_matmul_regular_axpby_nax(
+   int tm = (M + bm - 1) / bm;
+ 
+   // TODO: Explore device-based tuning for swizzle
+-  int swizzle_log = env::batch_invariant_enabled() ? 1 : (tm <= 3 ? 0 : 1);
++  int swizzle_log = (tm <= 3 ? 0 : 1);
+   if (devc == 's' || devc == 'c') {
+     swizzle_log = 2;
+   } else if (devc == 'd') {
+-    swizzle_log = env::batch_invariant_enabled() ? 2 : ((M > N) ? 0 : 2);
++    swizzle_log = ((M > N) ? 0 : 2);
+   }
+ 
+   // Prepare steel matmul params
+@@ -769,8 +765,7 @@ void steel_gemm_splitk_axpby_nax(
+   C_split.set_data(allocator::malloc(C_split.nbytes()));
+   copies.push_back(C_split);
+ 
+-  const bool align_M =
+-      env::batch_invariant_enabled() ? false : ((M % bm) == 0);
++  const bool align_M = (M % bm) == 0;
+   const bool align_N = (N % bn) == 0;
+   const bool align_K = (K % bk) == 0;
+ 
+@@ -983,8 +978,8 @@ void steel_matmul_axpby(
+   int _tn = (N + 16 - 1) / 16;
+   int _tk = K / 16;
+   int64_t matrix_size = static_cast<int64_t>(M) * N;
+-  bool use_nax = metal::is_nax_available() &&
+-      !issubdtype(a.dtype(), complexfloating) &&
++  bool use_nax = !env::batch_invariant_enabled() &&
++      metal::is_nax_available() && !issubdtype(a.dtype(), complexfloating) &&
+       (env::enable_tf32() || a.dtype() != float32);
+   char devc = d.get_architecture().back();
+   int min_tmn_threshold = (devc == 's' || devc == 'd') ? 2048 : 1024;
+@@ -2988,7 +2983,7 @@ void GatherMM::eval_gpu(const std::vector<array>& inputs, array& out) {
+   // We are walking a in order and b is also in order so we can batch up the
+   // matmuls and reuse reading a and b.
+   if (M == 1 && right_sorted_ == true) {
+-    if (metal::is_nax_available() &&
++    if (!env::batch_invariant_enabled() && metal::is_nax_available() &&
+         (env::enable_tf32() || a.dtype() != float32)) {
+       return gather_mm_rhs_nax(a, b, rhs_indices, out, d, s);
+     }
+@@ -3067,7 +3062,8 @@ void segmented_mm(
+   char devc = d.get_architecture().back();
+   GEMM_TPARAM_MACRO(devc)
+ 
+-  bool use_nax = metal::is_nax_available() &&
++  bool use_nax = !env::batch_invariant_enabled() &&
++      metal::is_nax_available() &&
+       (env::enable_tf32() || out.dtype() != float32);
+ 
+   const bool align_M =
+diff --git a/mlx/backend/metal/quantized.cpp b/mlx/backend/metal/quantized.cpp
+index e68750e..07ee6ca 100644
+--- a/mlx/backend/metal/quantized.cpp
++++ b/mlx/backend/metal/quantized.cpp
+@@ -851,7 +851,7 @@ void qmm_nax(
+   int wn = 2;
+   // Use smaller bm when one block covers all of M. Only qmm_t_nax has a 32-row
+   // instantiation.
+-  int bm = (!env::batch_invariant_enabled() && transpose && M <= 32) ? 32 : 64;
++  int bm = (transpose && M <= 32) ? 32 : 64;
+   int bn = 64;
+   int bk = 64;
+   MTL::Size group_dims(32, wn, wm);
+@@ -1073,7 +1073,7 @@ void qmm(
+       (!global_scale || (transpose && !biases)) &&
+       "qmm global scale requires transposed weights without biases");
+ 
+-  bool has_nax_kernel =
++  bool has_nax_kernel = !env::batch_invariant_enabled() &&
+       metal::is_nax_available() && (transpose || mode == "affine");
+   bool nax_aligned = (K % 64 == 0) && (transpose || N % 64 == 0);
+   if (has_nax_kernel && nax_aligned &&
+@@ -1324,7 +1324,8 @@ void gather_qmm(
+     metal::Device& d,
+     const Stream& s,
+     const std::string& mode) {
+-  if (metal::is_nax_available() && transpose && (K % 64 == 0) &&
++  if (!env::batch_invariant_enabled() && metal::is_nax_available() &&
++      transpose && (K % 64 == 0) &&
+       (env::enable_tf32() || x.dtype() != float32)) {
+     return gather_qmm_nax(
+         /* const array& x = */ x,
+@@ -1719,7 +1720,7 @@ void gather_qmm_rhs(
+     metal::Device& d,
+     const Stream& s,
+     const std::string mode) {
+-  if (metal::is_nax_available() &&
++  if (!env::batch_invariant_enabled() && metal::is_nax_available() &&
+       (env::enable_tf32() || x_.dtype() != float32)) {
+     return gather_qmm_rhs_nax(
+         /* const array& x_ = */ x_,
+@@ -2258,7 +2259,9 @@ void GatherQQMM::eval_gpu(const std::vector<array>& inputs, array& out) {
+   int B = out.size() / M / N;
+   bool use_matrix_kernels = has_global_scales && w_quantized &&
+       x.dtype() == bfloat16 && w_q.ndim() == 3 &&
+-      K % (metal::is_nax_available() ? 64 : 32) == 0;
++      K % ((!env::batch_invariant_enabled() && metal::is_nax_available())
++               ? 64
++               : 32) == 0;
+ 
+   if (!env::batch_invariant_enabled() && use_matrix_kernels && M == 1 &&
+       B >= 16 && right_sorted_) {

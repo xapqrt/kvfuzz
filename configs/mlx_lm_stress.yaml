@@ -1,0 +1,31 @@
+engine:
+  kind: mlx_lm
+  model: mlx-community/Qwen2.5-0.5B-Instruct-4bit
+  host: 127.0.0.1
+  oracle_port: 18020
+  stress_port: 18021
+  block_size: 16
+  max_model_len: 512
+  startup_timeout_s: 120.0
+
+oracle:
+  threshold_kl: 0.05
+  threshold_linf: 0.40
+  margin_flip_min: 0.05
+  canary_logprob_delta: 3.0
+
+fuzz:
+  seed: 42
+  num_schedules: 50
+  ops_per_schedule: 12
+  max_concurrency: 4
+  db_path: kvfuzz_mlx_lm.db
+  artifacts_dir: artifacts/mlx_lm
+  repro_trials: 3
+  minimize_repro_trials: 2
+
+watchdog:
+  rss_limit_mb: 10240
+  health_timeout_s: 15.0
+  poll_interval_s: 1.0
+  request_timeout_s: 30.0

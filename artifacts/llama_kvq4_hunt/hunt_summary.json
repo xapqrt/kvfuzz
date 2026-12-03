@@ -1,0 +1,57 @@
+{
+  "config": "configs/llama_server_kvq4_stress.yaml",
+  "extra_args": [
+    "--flash-attn",
+    "on",
+    "--cache-type-k",
+    "q4_0",
+    "--cache-type-v",
+    "q4_0",
+    "--context-shift"
+  ],
+  "duration_s": 900.0,
+  "total_schedules": 801,
+  "total_requests_at_850s": 12828,
+  "estimated_total_requests": 13556,
+  "http_4xx_skipped": 0,
+  "http_5xx": 0,
+  "unique_coverage_transitions": 8,
+  "peak_coarse_kl_lower_bound": 3.171299,
+  "peak_linf_shared": 5.576383,
+  "restarts": 0,
+  "findings_count": 801,
+  "top_3_near_misses": [],
+  "top_5_findings_by_kl": [
+    {
+      "bug_class": "linf_logprob_drift",
+      "schedule_id": "mut_176",
+      "max_coarse_kl_lower_bound": 3.171299,
+      "max_linf_shared": 5.205926
+    },
+    {
+      "bug_class": "linf_logprob_drift",
+      "schedule_id": "mut_164",
+      "max_coarse_kl_lower_bound": 3.009379,
+      "max_linf_shared": 4.988894
+    },
+    {
+      "bug_class": "linf_logprob_drift",
+      "schedule_id": "mut_048",
+      "max_coarse_kl_lower_bound": 3.009379,
+      "max_linf_shared": 4.988894
+    },
+    {
+      "bug_class": "linf_logprob_drift",
+      "schedule_id": "mut_040",
+      "max_coarse_kl_lower_bound": 2.898449,
+      "max_linf_shared": 4.741767
+    },
+    {
+      "bug_class": "linf_logprob_drift",
+      "schedule_id": "mut_054",
+      "max_coarse_kl_lower_bound": 2.898448,
+      "max_linf_shared": 4.741765
+    }
+  ],
+  "peak_rss_mb": 815.06
+}
