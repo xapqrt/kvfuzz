@@ -30,6 +30,15 @@ uv sync
 uv run kvfuzz --help
 ```
 
+## Quick demo
+
+Run the built-in deterministic target: a 25-schedule campaign against `mock_buggy`
+(its planted KV-cache bugs are found and minimized in under a minute, no model download).
+
+```bash
+uv run kvfuzz fuzz -c configs/mock_ci.yaml
+```
+
 ## Development
 
 ```bash
@@ -37,3 +46,5 @@ uv run ruff check src/
 uv run mypy src/
 uv run pytest
 ```
+
+No `uv`? `pip install -e . "pytest>=8" "pytest-asyncio>=0.23"` works the same.
